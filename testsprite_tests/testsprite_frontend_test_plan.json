@@ -1,0 +1,790 @@
+[
+  {
+    "id": "TC001",
+    "title": "Keep protected admin content unavailable without signing in",
+    "description": "This verifies that a visitor cannot access the protected CMS dashboard without authenticating.",
+    "category": "Admin Login",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /admin"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the admin login screen is displayed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the protected dashboard is not displayed"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC002",
+    "title": "Browse the full landing page content",
+    "description": "This verifies that a visitor can scroll through the homepage and see all CMS-driven sections rendered on the public page.",
+    "category": "View Landing Page",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /"
+      },
+      {
+        "type": "action",
+        "description": "Scroll through the page"
+      },
+      {
+        "type": "action",
+        "description": "Scroll through the page"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the main homepage sections are displayed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the footer content is displayed"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC003",
+    "title": "Public homepage renders all major sections",
+    "description": "A visitor can open the homepage and see the full one-page site with the expected CMS-driven sections and footer content.",
+    "category": "CMS Content Editing",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the homepage hero section is displayed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the main informational sections and footer are displayed"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC004",
+    "title": "Admin login grants access to the CMS dashboard",
+    "description": "An administrator can sign in through the login page and reach the CMS dashboard.",
+    "category": "CMS Content Editing",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /admin/login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the email field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the login form"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the admin dashboard is displayed"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC005",
+    "title": "Log in to the admin dashboard",
+    "description": "This verifies that an administrator can authenticate with valid credentials and reach the CMS dashboard.",
+    "category": "Admin Login",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /admin/login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the email field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the login form"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the admin dashboard is displayed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the user is authenticated for CMS access"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC006",
+    "title": "Jump to a section from the desktop navigation",
+    "description": "This verifies that a visitor can use the desktop navbar to jump to a homepage section and reach the intended content.",
+    "category": "View Landing Page",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /"
+      },
+      {
+        "type": "action",
+        "description": "Click the navigation link for a homepage section"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the selected section content is displayed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the page remains on the public homepage"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC007",
+    "title": "Admin changes appear on the public homepage",
+    "description": "An administrator can update CMS content and then verify the same update is reflected on the public homepage.",
+    "category": "CMS Content Editing",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /admin/login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the email field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the login form"
+      },
+      {
+        "type": "action",
+        "description": "Select a CMS section from the sidebar"
+      },
+      {
+        "type": "action",
+        "description": "Edit a visible content field with a unique value"
+      },
+      {
+        "type": "action",
+        "description": "Save the changes"
+      },
+      {
+        "type": "action",
+        "description": "Click the link to view the public site"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the updated content is displayed on the homepage"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC008",
+    "title": "Section navigation works from the desktop navbar",
+    "description": "A visitor can use the top navigation to jump between homepage sections and reach the intended content area.",
+    "category": "CMS Content Editing",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /"
+      },
+      {
+        "type": "action",
+        "description": "Click the navigation link for a lower page section"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the targeted section is displayed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the homepage remains on the same page"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC009",
+    "title": "Open the mobile menu and navigate to a section",
+    "description": "This verifies that a mobile visitor can open the hamburger menu and use it to jump to a homepage section.",
+    "category": "View Landing Page",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /"
+      },
+      {
+        "type": "action",
+        "description": "Switch to a mobile viewport"
+      },
+      {
+        "type": "action",
+        "description": "Open the mobile menu"
+      },
+      {
+        "type": "action",
+        "description": "Click a section link in the mobile menu"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the selected section content is displayed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the mobile menu is closed"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC010",
+    "title": "Admin image changes persist to the public site",
+    "description": "An administrator can update an image field, save it, and confirm the public homepage shows the updated image.",
+    "category": "CMS Image Upload or Link",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /admin/login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the email field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the login form"
+      },
+      {
+        "type": "action",
+        "description": "Select a CMS section with an image field"
+      },
+      {
+        "type": "action",
+        "description": "Set a new image value using link mode or upload mode"
+      },
+      {
+        "type": "action",
+        "description": "Save the changes"
+      },
+      {
+        "type": "action",
+        "description": "Click the link to view the public site"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the updated image is displayed on the homepage"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC011",
+    "title": "Admin can edit text content and save changes",
+    "description": "An administrator can update a text field in a CMS section, save it, and see a saved confirmation.",
+    "category": "CMS Content Editing",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /admin/login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the email field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the login form"
+      },
+      {
+        "type": "action",
+        "description": "Select a CMS section from the sidebar"
+      },
+      {
+        "type": "action",
+        "description": "Edit a text field with updated content"
+      },
+      {
+        "type": "action",
+        "description": "Save the changes"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify a save confirmation is visible"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC012",
+    "title": "Contact form submits successfully from the homepage",
+    "description": "A prospective contact lead can send a message through the homepage form and see a success confirmation afterward.",
+    "category": "CMS Content Editing",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the name field with a valid name"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the email field with a valid email address"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the message field with a valid message"
+      },
+      {
+        "type": "action",
+        "description": "Submit the contact form"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify a success confirmation is visible"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC013",
+    "title": "Submit a contact message successfully",
+    "description": "This verifies that a prospective contact lead can submit the homepage form and receive a success confirmation.",
+    "category": "Contact Form Submission",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the name field with a valid name"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the email field with a valid email address"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the message field with a meaningful message"
+      },
+      {
+        "type": "action",
+        "description": "Submit the contact form"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify a success confirmation is visible"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the form is ready for a new submission"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC014",
+    "title": "Mobile menu opens section links",
+    "description": "A mobile visitor can open the hamburger menu and use it to navigate to a homepage section.",
+    "category": "CMS Content Editing",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /"
+      },
+      {
+        "type": "action",
+        "description": "Switch to a mobile viewport"
+      },
+      {
+        "type": "action",
+        "description": "Open the mobile navigation menu"
+      },
+      {
+        "type": "action",
+        "description": "Click the link to a homepage section"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the selected section is displayed"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC015",
+    "title": "Admin can add and remove array items in a CMS section",
+    "description": "An administrator can manage a repeated CMS field by adding and removing items before saving.",
+    "category": "CMS Content Editing",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /admin/login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the email field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the login form"
+      },
+      {
+        "type": "action",
+        "description": "Select a CMS section with a repeatable list from the sidebar"
+      },
+      {
+        "type": "action",
+        "description": "Add a new list item"
+      },
+      {
+        "type": "action",
+        "description": "Remove an existing list item"
+      },
+      {
+        "type": "action",
+        "description": "Save the changes"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the updated list is saved"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC016",
+    "title": "Admin can change an image using a URL",
+    "description": "An administrator can switch an image field to link mode, paste an image URL, and see the preview update.",
+    "category": "CMS Image Upload or Link",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /admin/login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the email field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the login form"
+      },
+      {
+        "type": "action",
+        "description": "Select a CMS section with an image field"
+      },
+      {
+        "type": "action",
+        "description": "Switch the image field to link mode"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the image URL field with a valid image URL"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the image preview updates"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC017",
+    "title": "Admin can change an image by uploading a file",
+    "description": "An administrator can switch an image field to upload mode, choose an image file, and see the preview update.",
+    "category": "CMS Image Upload or Link",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /admin/login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the email field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the login form"
+      },
+      {
+        "type": "action",
+        "description": "Select a CMS section with an image field"
+      },
+      {
+        "type": "action",
+        "description": "Switch the image field to upload mode"
+      },
+      {
+        "type": "action",
+        "description": "Choose a valid image file"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the image preview updates"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC018",
+    "title": "Admin can sign out and lose access to the dashboard",
+    "description": "An administrator can log out from the CMS and is taken away from the protected admin area.",
+    "category": "CMS Content Editing",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /admin/login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the email field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the login form"
+      },
+      {
+        "type": "action",
+        "description": "Click the logout control"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the login page is displayed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the admin dashboard is not displayed"
+      }
+    ],
+    "priority": "Medium"
+  },
+  {
+    "id": "TC019",
+    "title": "Use the primary hero call to action",
+    "description": "This verifies that the primary hero call to action takes a visitor to the intended destination or section on the page.",
+    "category": "View Landing Page",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /"
+      },
+      {
+        "type": "action",
+        "description": "Click the primary hero call to action"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the intended destination or section is displayed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the hero remains part of the public landing experience"
+      }
+    ],
+    "priority": "Medium"
+  },
+  {
+    "id": "TC020",
+    "title": "Use the secondary hero call to action",
+    "description": "This verifies that the secondary hero call to action takes a visitor to the intended destination or section on the page.",
+    "category": "View Landing Page",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /"
+      },
+      {
+        "type": "action",
+        "description": "Click the secondary hero call to action"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the intended destination or section is displayed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the page remains on the public homepage"
+      }
+    ],
+    "priority": "Medium"
+  },
+  {
+    "id": "TC021",
+    "title": "Contact form shows validation when required fields are missing",
+    "description": "A prospective contact lead sees validation feedback when trying to submit the homepage contact form without completing required fields.",
+    "category": "CMS Content Editing",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /"
+      },
+      {
+        "type": "action",
+        "description": "Submit the contact form without filling in the required fields"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify contact form validation errors are visible"
+      }
+    ],
+    "priority": "Medium"
+  },
+  {
+    "id": "TC022",
+    "title": "Show validation when the contact form is incomplete",
+    "description": "This verifies that the contact form blocks submission and shows validation feedback when required information is missing or invalid.",
+    "category": "Contact Form Submission",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the name field with a valid name"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the email field with an invalid email address"
+      },
+      {
+        "type": "action",
+        "description": "Leave the message field empty"
+      },
+      {
+        "type": "action",
+        "description": "Submit the contact form"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify a validation error is visible"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the message was not submitted"
+      }
+    ],
+    "priority": "Medium"
+  },
+  {
+    "id": "TC023",
+    "title": "Admin can clear an existing image",
+    "description": "An administrator can remove an image value from a CMS image field and see the image disappear.",
+    "category": "CMS Image Upload or Link",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /admin/login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the email field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the login form"
+      },
+      {
+        "type": "action",
+        "description": "Select a CMS section with an image field that has a value"
+      },
+      {
+        "type": "action",
+        "description": "Clear the image value"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the image is removed from the field"
+      }
+    ],
+    "priority": "Low"
+  },
+  {
+    "id": "TC024",
+    "title": "Reject invalid admin credentials",
+    "description": "This verifies that the admin login form shows an error when the credentials are incorrect.",
+    "category": "Admin Login",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /admin/login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the email field with a fake email address"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with a fake password"
+      },
+      {
+        "type": "action",
+        "description": "Submit the login form"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify an invalid login error is visible"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the admin dashboard is not displayed"
+      }
+    ],
+    "priority": "Low"
+  }
+]

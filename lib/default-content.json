@@ -1,0 +1,155 @@
+{
+  "site": {
+    "name": "Kaliaget Organik Farm",
+    "shortName": "Kaliaget",
+    "tagline": "Komunitas Pertanian Organik & Ruang Ekspresi",
+    "logoText": "Kaliaget"
+  },
+  "nav": {
+    "links": [
+      { "label": "Beranda", "href": "#hero" },
+      { "label": "Tentang", "href": "#about" },
+      { "label": "Pertanian", "href": "#features" },
+      { "label": "Komunitas", "href": "#community" },
+      { "label": "Organik Space", "href": "#space" },
+      { "label": "Galeri", "href": "#gallery" },
+      { "label": "Kontak", "href": "#contact" }
+    ],
+    "cta": { "label": "Gabung Komunitas", "href": "#contact" }
+  },
+  "hero": {
+    "badge": "Komunitas Pertanian Organik",
+    "title": "Tumbuh Bersama Alam di Kaliaget Organik Farm",
+    "subtitle": "Dari tanah yang sehat, lahir kehidupan yang bermakna.",
+    "description": "Kaliaget Organik Farm adalah rumah bagi para petani, pegiat lingkungan, dan pecinta seni. Kami menanam pangan sehat tanpa kimia sintetis, sekaligus merawat ruang untuk belajar, berkarya, dan berekspresi.",
+    "primaryCta": { "label": "Jelajahi Kebun", "href": "#features" },
+    "secondaryCta": { "label": "Kaliaget Space", "href": "#space" },
+    "stats": [
+      { "value": "120+", "label": "Anggota Komunitas" },
+      { "value": "15", "label": "Jenis Tanaman Organik" },
+      { "value": "8", "label": "Kegiatan Rutin" }
+    ],
+    "image": "https://images.unsplash.com/photo-1464226184884-fa280b87c399?auto=format&fit=crop&w=1400&q=80",
+    "imageAlt": "Petani merawat tanaman di kebun organik Kaliaget",
+    "image2": "https://images.unsplash.com/photo-1592982537447-7440770cbfc9?auto=format&fit=crop&w=800&q=80",
+    "image2Alt": "Hasil panen sayuran organik segar",
+    "floatingCard": {
+      "title": "100% Organik",
+      "subtitle": "Tanpa pestisida kimia sintetis"
+    }
+  },
+  "about": {
+    "badge": "Tentang Kami",
+    "heading": "Merawat Bumi, Menumbuhkan Komunitas",
+    "paragraphs": [
+      "Kaliaget Organik Farm berawal dari keresahan sederhana: bagaimana menghadirkan pangan yang sehat sekaligus adil bagi alam dan manusia. Dari situ, kami membangun kebun yang dikelola secara gotong royong.",
+      "Kini Kaliaget bukan sekadar kebun, melainkan ekosistem tempat pengetahuan, seni, dan keberlanjutan bertemu."
+    ],
+    "image": "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1200&q=80",
+    "points": [
+      { "title": "100% Organik", "description": "Tanpa pestisida & pupuk kimia sintetis." },
+      { "title": "Gotong Royong", "description": "Dikelola bersama oleh anggota komunitas." },
+      { "title": "Edukasi Terbuka", "description": "Ruang belajar bagi siapa saja." }
+    ]
+  },
+  "features": {
+    "badge": "Pertanian Organik",
+    "heading": "Praktik Pertanian yang Menyehatkan",
+    "subheading": "Setiap langkah kami dirancang untuk menjaga kesuburan tanah dan keseimbangan ekosistem.",
+    "items": [
+      { "icon": "sprout", "title": "Tanah Hidup", "description": "Kompos dan pupuk hayati menjaga mikroorganisme tanah tetap subur." },
+      { "icon": "droplets", "title": "Irigasi Bijak", "description": "Pengelolaan air hemat dengan sistem tetes dan panen hujan." },
+      { "icon": "sun", "title": "Selaras Musim", "description": "Pola tanam mengikuti ritme alam dan iklim setempat." },
+      { "icon": "leaf", "title": "Benih Lokal", "description": "Melestarikan benih varietas lokal yang tahan dan bergizi." },
+      { "icon": "recycle", "title": "Nol Limbah", "description": "Sisa panen diolah kembali menjadi nutrisi kebun." },
+      { "icon": "bug", "title": "Musuh Alami", "description": "Pengendalian hama secara alami tanpa racun kimia." }
+    ]
+  },
+  "community": {
+    "badge": "Komunitas",
+    "heading": "Bergabung dengan Keluarga Kaliaget",
+    "description": "Setiap pekan, anggota berkumpul untuk menanam, belajar, dan berbagi hasil panen. Semua orang punya tempat di sini.",
+    "stats": [
+      { "value": "120+", "label": "Anggota Aktif" },
+      { "value": "40+", "label": "Kegiatan / Tahun" },
+      { "value": "5", "label": "Desa Mitra" }
+    ],
+    "cta": { "label": "Ikut Bergabung", "href": "#contact" },
+    "highlights": [
+      "Kelas tani mingguan untuk pemula",
+      "Panen bersama & berbagi hasil",
+      "Pasar tani organik bulanan"
+    ]
+  },
+  "space": {
+    "badge": "Kaliaget Organik Space",
+    "heading": "Ruang untuk Belajar & Berekspresi",
+    "description": "Di luar kebun, Kaliaget Organik Space menjadi panggung bagi seni, musik, dan gagasan. Sebuah ruang terbuka untuk berkarya dan bertumbuh bersama.",
+    "activities": [
+      { "icon": "music", "title": "Musik & Panggung", "description": "Sesi jam, pertunjukan akustik, dan kolaborasi musisi lokal.", "image": "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=800&q=80" },
+      { "icon": "palette", "title": "Seni & Kriya", "description": "Lokakarya seni rupa, kriya, dan ekspresi visual.", "image": "https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=800&q=80" },
+      { "icon": "book-open", "title": "Kelas & Diskusi", "description": "Ruang belajar, diskusi, dan berbagi pengetahuan.", "image": "https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=800&q=80" }
+    ]
+  },
+  "gallery": {
+    "badge": "Galeri",
+    "heading": "Potret Kehidupan di Kaliaget",
+    "images": [
+      { "src": "https://images.unsplash.com/photo-1416879595882-3373a0480b5b?auto=format&fit=crop&w=800&q=80", "alt": "Hamparan kebun organik" },
+      { "src": "https://images.unsplash.com/photo-1592982537447-7440770cbfc9?auto=format&fit=crop&w=800&q=80", "alt": "Panen sayuran segar" },
+      { "src": "https://images.unsplash.com/photo-1464226184884-fa280b87c399?auto=format&fit=crop&w=800&q=80", "alt": "Petani bekerja di ladang" },
+      { "src": "https://images.unsplash.com/photo-1533900298318-6b8da08a523e?auto=format&fit=crop&w=800&q=80", "alt": "Tanaman hijau tumbuh subur" },
+      { "src": "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=800&q=80", "alt": "Pemandangan alam pedesaan" },
+      { "src": "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=800&q=80", "alt": "Lanskap hijau" }
+    ]
+  },
+  "testimonials": {
+    "badge": "Cerita Anggota",
+    "heading": "Apa Kata Mereka",
+    "items": [
+      { "quote": "Kaliaget mengajarkan saya bahwa menanam adalah cara merawat harapan.", "name": "Ratna", "role": "Anggota Komunitas" },
+      { "quote": "Di Organik Space, musik dan tani berpadu jadi ruang berekspresi yang jujur.", "name": "Dimas", "role": "Musisi & Relawan" },
+      { "quote": "Sayuran paling segar yang pernah saya makan, dan komunitas paling hangat.", "name": "Sari", "role": "Pelanggan Pasar Tani" }
+    ]
+  },
+  "cta": {
+    "heading": "Siap Tumbuh Bersama Kami?",
+    "description": "Jadilah bagian dari gerakan pertanian organik dan ruang ekspresi Kaliaget.",
+    "button": { "label": "Hubungi Kami", "href": "#contact" }
+  },
+  "contact": {
+    "badge": "Kontak",
+    "heading": "Mari Terhubung",
+    "description": "Punya pertanyaan atau ingin bergabung? Kirim pesan kepada kami.",
+    "address": "Desa Kaliaget, Indonesia",
+    "email": "halo@kaliaget.org",
+    "phone": "+62 812-0000-0000",
+    "socials": [
+      { "platform": "instagram", "url": "https://instagram.com" },
+      { "platform": "facebook", "url": "https://facebook.com" },
+      { "platform": "youtube", "url": "https://youtube.com" }
+    ]
+  },
+  "footer": {
+    "description": "Komunitas pertanian organik dan ruang ekspresi seni & musik.",
+    "columns": [
+      {
+        "title": "Jelajahi",
+        "links": [
+          { "label": "Tentang", "href": "#about" },
+          { "label": "Pertanian", "href": "#features" },
+          { "label": "Organik Space", "href": "#space" }
+        ]
+      },
+      {
+        "title": "Komunitas",
+        "links": [
+          { "label": "Bergabung", "href": "#contact" },
+          { "label": "Galeri", "href": "#gallery" },
+          { "label": "Kontak", "href": "#contact" }
+        ]
+      }
+    ],
+    "copyright": "Kaliaget Organik Farm. Seluruh hak cipta dilindungi."
+  }
+}
