@@ -101,7 +101,7 @@ export function ImageField({
             value={value}
             onChange={(e) => onChange(e.target.value)}
             placeholder="https://…"
-            className="w-full rounded-lg border border-primary/20 bg-white px-3 py-2 text-sm outline-none focus:border-primary"
+            className="w-full rounded-lg border border-primary/20 bg-white px-3 py-2 text-base sm:text-sm outline-none focus:border-primary"
           />
         ) : (
           <div>

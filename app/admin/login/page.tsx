@@ -2,7 +2,7 @@
 
 import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Leaf, LogIn } from "lucide-react";
+import { Leaf, LogIn, Eye, EyeOff } from "lucide-react";
 
 function LoginForm() {
   const router = useRouter();
@@ -10,6 +10,7 @@ function LoginForm() {
   const from = params.get("from") || "/admin";
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -43,11 +44,11 @@ function LoginForm() {
           <span className="flex h-14 w-14 items-center justify-center rounded-full bg-primary text-white">
             <Leaf className="h-7 w-7" aria-hidden="true" />
           </span>
-          <h1 className="mt-4 font-heading text-2xl font-semibold text-primary-dark">
-            Kaliaget CMS
+          <h1 className="mt-4 font-heading text-2xl font-bold text-primary-dark">
+            Kaliaget Admin
           </h1>
-          <p className="mt-1 text-sm text-ink/60">
-            Masuk untuk mengelola konten situs.
+          <p className="mt-2 text-sm text-ink/75">
+            Masuk untuk mengelola konten website
           </p>
         </div>
 
@@ -61,6 +62,7 @@ function LoginForm() {
               name="email"
               type="email"
               required
+              placeholder="user@example.com"
               autoComplete="username"
               className="w-full rounded-xl border border-primary/20 bg-cream px-4 py-3 outline-none focus:border-primary"
             />
@@ -69,14 +71,29 @@ function LoginForm() {
             <label htmlFor="password" className="mb-1.5 block text-sm font-medium text-ink">
               Kata Sandi
             </label>
-            <input
-              id="password"
-              name="password"
-              type="password"
-              required
-              autoComplete="current-password"
-              className="w-full rounded-xl border border-primary/20 bg-cream px-4 py-3 outline-none focus:border-primary"
-            />
+            <div className="relative">
+              <input
+                id="password"
+                name="password"
+                type={showPassword ? "text" : "password"}
+                required
+                placeholder="password"
+                autoComplete="current-password"
+                className="w-full rounded-xl border border-primary/20 bg-cream pl-4 pr-11 py-3 outline-none focus:border-primary"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute right-3.5 top-1/2 -translate-y-1/2 cursor-pointer text-ink/40 hover:text-ink/70"
+                aria-label={showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
+              >
+                {showPassword ? (
+                  <EyeOff className="h-5 w-5" />
+                ) : (
+                  <Eye className="h-5 w-5" />
+                )}
+              </button>
+            </div>
           </div>
 
           {error && (

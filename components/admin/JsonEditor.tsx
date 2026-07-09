@@ -50,7 +50,7 @@ function StringField({
   value: string;
   onChange: (v: string) => void;
 }) {
-  const multiline = value.length > 70 || value.includes("\n");
+  const multiline = value.length > 40 || value.includes("\n");
   return (
     <label className="block">
       <span className="mb-1 block text-xs font-medium uppercase tracking-wide text-ink/50">
@@ -61,13 +61,13 @@ function StringField({
           value={value}
           onChange={(e) => onChange(e.target.value)}
           rows={3}
-          className="w-full resize-y rounded-lg border border-primary/20 bg-white px-3 py-2 text-sm outline-none focus:border-primary"
+          className="w-full resize-y rounded-lg border border-primary/20 bg-white px-3 py-2 text-base sm:text-sm outline-none focus:border-primary"
         />
       ) : (
         <input
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          className="w-full rounded-lg border border-primary/20 bg-white px-3 py-2 text-sm outline-none focus:border-primary"
+          className="w-full rounded-lg border border-primary/20 bg-white px-3 py-2 text-base sm:text-sm outline-none focus:border-primary"
         />
       )}
     </label>
@@ -87,7 +87,7 @@ export function JsonEditor({
   fieldKey?: string;
   depth?: number;
 }) {
-  const [open, setOpen] = useState(depth < 2);
+  const [open, setOpen] = useState(depth < 1);
 
   // Primitives
   if (typeof value === "string") {
@@ -118,7 +118,7 @@ export function JsonEditor({
           type="number"
           value={value}
           onChange={(e) => onChange(Number(e.target.value))}
-          className="w-full rounded-lg border border-primary/20 bg-white px-3 py-2 text-sm outline-none focus:border-primary"
+          className="w-full rounded-lg border border-primary/20 bg-white px-3 py-2 text-base sm:text-sm outline-none focus:border-primary"
         />
       </label>
     );
@@ -140,12 +140,30 @@ export function JsonEditor({
   // Arrays
   if (Array.isArray(value)) {
     const template = value[0];
+    const collapsible = depth > 0;
     return (
-      <div className="rounded-xl border border-primary/15 bg-primary/[0.03] p-3">
-        <div className="mb-2 flex items-center justify-between">
-          <span className="text-sm font-semibold text-primary-dark">
-            {label} <span className="text-ink/40">({value.length})</span>
-          </span>
+      <div className="rounded-xl border border-primary/15 bg-primary/[0.03] p-2.5 sm:p-3.5">
+        <div className="flex items-center justify-between">
+          {collapsible ? (
+            <button
+              type="button"
+              onClick={() => setOpen((v) => !v)}
+              className="flex flex-1 cursor-pointer items-center gap-1.5 text-left"
+            >
+              <ChevronDown
+                className={`h-4 w-4 text-ink/40 transition-transform ${
+                  open ? "rotate-180" : ""
+                }`}
+              />
+              <span className="text-sm font-semibold text-primary-dark">
+                {label} <span className="text-ink/40">({value.length})</span>
+              </span>
+            </button>
+          ) : (
+            <span className="text-sm font-semibold text-primary-dark">
+              {label} <span className="text-ink/40">({value.length})</span>
+            </span>
+          )}
           <button
             type="button"
             onClick={() =>
@@ -156,36 +174,38 @@ export function JsonEditor({
             <Plus className="h-3.5 w-3.5" /> Tambah
           </button>
         </div>
-        <div className="space-y-3">
-          {value.map((item, i) => (
-            <div
-              key={i}
-              className="relative rounded-lg border border-primary/10 bg-white p-3 pr-10"
-            >
-              <button
-                type="button"
-                onClick={() => onChange(value.filter((_, idx) => idx !== i))}
-                aria-label="Hapus item"
-                className="absolute right-2 top-2 flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-red-500 hover:bg-red-50"
+        {(!collapsible || open) && (
+          <div className="mt-2.5 space-y-3">
+            {value.map((item, i) => (
+              <div
+                key={i}
+                className="relative rounded-lg border border-primary/10 bg-white p-2.5 pr-8 sm:p-3 sm:pr-10"
               >
-                <Trash2 className="h-4 w-4" />
-              </button>
-              <JsonEditor
-                value={item}
-                label={`#${i + 1}`}
-                depth={depth + 1}
-                onChange={(v) => {
-                  const next = [...value];
-                  next[i] = v;
-                  onChange(next);
-                }}
-              />
-            </div>
-          ))}
-          {value.length === 0 && (
-            <p className="text-xs text-ink/40">Belum ada item.</p>
-          )}
-        </div>
+                <button
+                  type="button"
+                  onClick={() => onChange(value.filter((_, idx) => idx !== i))}
+                  aria-label="Hapus item"
+                  className="absolute right-2 top-2 flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-red-500 hover:bg-red-50"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </button>
+                <JsonEditor
+                  value={item}
+                  label={`#${i + 1}`}
+                  depth={depth + 1}
+                  onChange={(v) => {
+                    const next = [...value];
+                    next[i] = v;
+                    onChange(next);
+                  }}
+                />
+              </div>
+            ))}
+            {value.length === 0 && (
+              <p className="text-xs text-ink/40">Belum ada item.</p>
+            )}
+          </div>
+        )}
       </div>
     );
   }
@@ -199,7 +219,7 @@ export function JsonEditor({
         className={
           depth === 0
             ? "space-y-4"
-            : "rounded-xl border border-primary/15 bg-white p-3"
+            : "rounded-xl border border-primary/15 bg-white p-2.5 sm:p-3.5"
         }
       >
         {collapsible && label && (
@@ -219,7 +239,7 @@ export function JsonEditor({
           </button>
         )}
         {(!collapsible || open) && (
-          <div className={depth === 0 ? "space-y-4" : "mt-3 space-y-3"}>
+          <div className={depth === 0 ? "space-y-4" : "mt-2.5 space-y-3"}>
             {entries.map(([k, v]) => (
               <JsonEditor
                 key={k}
