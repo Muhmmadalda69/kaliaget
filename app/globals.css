@@ -47,6 +47,12 @@
   }
 }
 
+@layer components {
+  .input-admin {
+    @apply w-full rounded-xl border border-primary/20 bg-white px-4 py-3 text-base text-ink outline-none transition-colors focus:border-primary sm:text-sm;
+  }
+}
+
 /* Respect users who prefer reduced motion */
 @media (prefers-reduced-motion: reduce) {
   *,

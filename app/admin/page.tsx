@@ -10,6 +10,7 @@ import {
   Loader2,
   CheckCircle2,
   AlertCircle,
+  CalendarCheck,
 } from "lucide-react";
 import { JsonEditor } from "@/components/admin/JsonEditor";
 import { SectionSheet } from "@/components/admin/SectionSheet";
@@ -121,6 +122,14 @@ export default function AdminPage() {
             </span>
           </div>
           <div className="flex items-center gap-1.5 sm:gap-2">
+            <a
+              href="/admin/booking"
+              aria-label="Kelola Pinjam Tempat"
+              className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full border border-primary/20 p-2 sm:px-4 sm:py-2 text-sm font-medium text-primary-dark hover:bg-primary/5"
+            >
+              <CalendarCheck className="h-4 w-4" />
+              <span className="hidden sm:inline">Pinjam Tempat</span>
+            </a>
             <a
               href="/"
               target="_blank"

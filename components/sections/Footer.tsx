@@ -4,6 +4,12 @@ import type { SiteContent } from "@/lib/types";
 export default function Footer({ content }: { content: SiteContent }) {
   const { footer, site } = content;
   const year = 2026;
+  const hrefFor = (href: string) => {
+    if (href === "#booking") return "/booking";
+    if (href.startsWith("#")) return `/${href}`;
+    return href;
+  };
+
   return (
     <footer className="bg-primary-dark text-white/80">
       <div className="container-page py-14">
@@ -31,7 +37,7 @@ export default function Footer({ content }: { content: SiteContent }) {
                 {col.links.map((link, i) => (
                   <li key={`${link.label}-${i}`}>
                     <a
-                      href={link.href}
+                      href={hrefFor(link.href)}
                       className="cursor-pointer text-sm text-white/70 transition-colors duration-200 hover:text-accent-light"
                     >
                       {link.label}

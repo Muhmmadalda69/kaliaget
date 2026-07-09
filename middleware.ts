@@ -29,5 +29,10 @@ export async function middleware(req: NextRequest) {
 
 export const config = {
   // Guard the admin pages and the content-mutation + upload APIs.
-  matcher: ["/admin/:path*", "/api/content/:path*", "/api/upload/:path*"],
+  matcher: [
+    "/admin/:path*",
+    "/api/admin/:path*",
+    "/api/content/:path*",
+    "/api/upload/:path*",
+  ],
 };
