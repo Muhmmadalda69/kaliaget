@@ -17,7 +17,7 @@ export default function Footer({ content }: { content: SiteContent }) {
           <div className="lg:col-span-2">
             <div className="flex items-center gap-2">
               <span className="flex h-9 w-9 items-center justify-center rounded-full bg-secondary text-primary-dark">
-                <Leaf className="h-5 w-5" aria-hidden="true" />
+                <img src="/img/logo.jpeg" alt="Kaliaget" className="h-full w-full rounded-full object-cover" />
               </span>
               <span className="font-heading text-lg font-semibold text-white">
                 {site.name}

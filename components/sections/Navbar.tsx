@@ -95,10 +95,10 @@ export default function Navbar({ content }: { content: SiteContent }) {
   const links = rawLinks.some((link) => link.href === BOOKING_LINK.href)
     ? rawLinks
     : [
-        ...rawLinks.filter((link) => link.href !== "#contact"),
-        BOOKING_LINK,
-        ...rawLinks.filter((link) => link.href === "#contact"),
-      ];
+      ...rawLinks.filter((link) => link.href !== "#contact"),
+      BOOKING_LINK,
+      ...rawLinks.filter((link) => link.href === "#contact"),
+    ];
 
   const uniqueLinks = links.filter(
     (link, index, arr) =>
@@ -124,16 +124,15 @@ export default function Navbar({ content }: { content: SiteContent }) {
   return (
     <header className="fixed inset-x-0 top-0 z-50 animate-fade-up px-4 pt-4">
       <nav
-        className={`container-page flex items-center justify-between rounded-full border px-3 transition-all duration-300 ${
-          scrolled
-            ? "glass border-primary/10 py-2.5 shadow-glass"
-            : "border-primary/10 bg-white/70 py-3"
-        }`}
+        className={`container-page flex items-center justify-between rounded-full border px-3 transition-all duration-300 ${scrolled
+          ? "glass border-primary/10 py-2.5 shadow-glass"
+          : "border-primary/10 bg-white/70 py-3"
+          }`}
         aria-label="Navigasi utama"
       >
         <a href={homeHref} className="group flex min-w-0 items-center gap-2 pl-1">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary text-white shadow-natural transition-transform duration-300 group-hover:rotate-[18deg] group-hover:scale-105">
-            <Leaf className="h-5 w-5" aria-hidden="true" />
+            <img src="/img/logo.jpeg" alt="Kaliaget" className="h-full w-full rounded-full object-cover" />
           </span>
           <span className="truncate font-heading text-lg font-semibold text-primary-dark">
             {site.logoText}
@@ -152,18 +151,16 @@ export default function Navbar({ content }: { content: SiteContent }) {
                   onClick={() =>
                     link.href.startsWith("#") && setActiveHash(link.href)
                   }
-                  className={`group relative inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-semibold transition-all duration-200 ${
-                    active
-                      ? "bg-primary text-white shadow-natural"
-                      : "text-ink/75 hover:-translate-y-0.5 hover:bg-primary/10 hover:text-primary-dark"
-                  }`}
+                  className={`group relative inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-semibold transition-all duration-200 ${active
+                    ? "bg-primary text-white shadow-natural"
+                    : "text-ink/75 hover:-translate-y-0.5 hover:bg-primary/10 hover:text-primary-dark"
+                    }`}
                 >
                   <ItemIcon
-                    className={`h-4 w-4 transition-transform duration-200 ${
-                      active
-                        ? "scale-110"
-                        : "group-hover:-translate-y-0.5 group-hover:scale-110"
-                    }`}
+                    className={`h-4 w-4 transition-transform duration-200 ${active
+                      ? "scale-110"
+                      : "group-hover:-translate-y-0.5 group-hover:scale-110"
+                      }`}
                     aria-hidden="true"
                   />
                   {link.label}
@@ -176,18 +173,16 @@ export default function Navbar({ content }: { content: SiteContent }) {
               <button
                 type="button"
                 onClick={() => setMoreOpen((v) => !v)}
-                className={`inline-flex cursor-pointer items-center gap-1 rounded-full px-3.5 py-2 text-sm font-semibold transition-all duration-200 ${
-                  secondaryActive
-                    ? "bg-primary text-white shadow-natural"
-                    : "text-ink/75 hover:-translate-y-0.5 hover:bg-primary/10 hover:text-primary-dark"
-                }`}
+                className={`inline-flex cursor-pointer items-center gap-1 rounded-full px-3.5 py-2 text-sm font-semibold transition-all duration-200 ${secondaryActive
+                  ? "bg-primary text-white shadow-natural"
+                  : "text-ink/75 hover:-translate-y-0.5 hover:bg-primary/10 hover:text-primary-dark"
+                  }`}
                 aria-expanded={moreOpen}
               >
                 Lainnya
                 <ChevronDown
-                  className={`h-4 w-4 transition-transform duration-200 ${
-                    moreOpen ? "rotate-180" : ""
-                  }`}
+                  className={`h-4 w-4 transition-transform duration-200 ${moreOpen ? "rotate-180" : ""
+                    }`}
                   aria-hidden="true"
                 />
               </button>
@@ -204,11 +199,10 @@ export default function Navbar({ content }: { content: SiteContent }) {
                           setMoreOpen(false);
                           if (link.href.startsWith("#")) setActiveHash(link.href);
                         }}
-                        className={`group flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium transition-all duration-200 ${
-                          active
-                            ? "bg-primary/10 text-primary-dark"
-                            : "text-ink/75 hover:bg-primary/10 hover:text-primary-dark"
-                        }`}
+                        className={`group flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium transition-all duration-200 ${active
+                          ? "bg-primary/10 text-primary-dark"
+                          : "text-ink/75 hover:bg-primary/10 hover:text-primary-dark"
+                          }`}
                       >
                         <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary transition-transform duration-200 group-hover:scale-110">
                           <ItemIcon className="h-4 w-4" aria-hidden="true" />
@@ -259,16 +253,14 @@ export default function Navbar({ content }: { content: SiteContent }) {
                         setOpen(false);
                         if (link.href.startsWith("#")) setActiveHash(link.href);
                       }}
-                      className={`group flex cursor-pointer items-center gap-3 rounded-2xl px-4 py-3 text-sm font-semibold transition-all duration-200 ${
-                        active
-                          ? "bg-primary text-white"
-                          : "text-ink/80 hover:bg-primary/10 hover:text-primary-dark"
-                      }`}
+                      className={`group flex cursor-pointer items-center gap-3 rounded-2xl px-4 py-3 text-sm font-semibold transition-all duration-200 ${active
+                        ? "bg-primary text-white"
+                        : "text-ink/80 hover:bg-primary/10 hover:text-primary-dark"
+                        }`}
                     >
                       <span
-                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-transform duration-200 group-hover:scale-110 ${
-                          active ? "bg-white/20" : "bg-primary/10 text-primary"
-                        }`}
+                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-transform duration-200 group-hover:scale-110 ${active ? "bg-white/20" : "bg-primary/10 text-primary"
+                          }`}
                       >
                         <ItemIcon className="h-4 w-4" aria-hidden="true" />
                       </span>

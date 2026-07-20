@@ -1,4 +1,4 @@
-import mongoose, { Schema, model, models } from "mongoose";
+import mongoose, { Schema } from "mongoose";
 
 /**
  * Stores uploaded images as binary data in MongoDB so uploads work on
@@ -17,4 +17,5 @@ const MediaSchema = new Schema(
 
 export type MediaDoc = mongoose.InferSchemaType<typeof MediaSchema>;
 
-export const MediaModel = models.Media || model("Media", MediaSchema);
+export const MediaModel =
+  mongoose.models.Media || mongoose.model("Media", MediaSchema);

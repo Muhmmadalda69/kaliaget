@@ -42,7 +42,7 @@ function LoginForm() {
       <div className="w-full max-w-md rounded-organic border border-primary/10 bg-white p-8 shadow-natural">
         <div className="flex flex-col items-center text-center">
           <span className="flex h-14 w-14 items-center justify-center rounded-full bg-primary text-white">
-            <Leaf className="h-7 w-7" aria-hidden="true" />
+            <img src="/img/logo.jpeg" alt="Kaliaget" className="h-full w-full rounded-full object-cover" />
           </span>
           <h1 className="mt-4 font-heading text-2xl font-bold text-primary-dark">
             Kaliaget Admin

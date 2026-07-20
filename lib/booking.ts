@@ -23,7 +23,9 @@ type VenueLean = {
 type ClosureLean = {
   _id: unknown;
   venue?: unknown | null;
-  date: string;
+  date?: string;
+  startDate?: string;
+  endDate?: string;
   startTime: string;
   endTime: string;
   reason: string;
@@ -54,14 +56,13 @@ export function rangesOverlap(
   return toMinutes(startA) < toMinutes(endB) && toMinutes(endA) > toMinutes(startB);
 }
 
-export function cleanWhatsapp(value: string) {
-  return value.replace(/[^\d]/g, "").replace(/^0/, "62");
-}
-
-export function makeWhatsappUrl(phone: string, text: string) {
-  const cleaned = cleanWhatsapp(phone);
-  if (!cleaned) return "";
-  return `https://wa.me/${cleaned}?text=${encodeURIComponent(text)}`;
+function closureDateQuery(date: string) {
+  return {
+    $or: [
+      { startDate: { $lte: date }, endDate: { $gte: date } },
+      { date },
+    ],
+  };
 }
 
 export function serializeDoc<T extends { _id: unknown }>(doc: T) {
@@ -98,7 +99,7 @@ export async function getVenueAvailability({
       .sort({ sortOrder: 1, name: 1 })
       .lean<VenueLean[]>()
       .exec(),
-    VenueClosureModel.find({ date }).lean<ClosureLean[]>().exec(),
+    VenueClosureModel.find(closureDateQuery(date)).lean<ClosureLean[]>().exec(),
     BookingModel.find({ date, status: "approved" }).lean<BookingLean[]>().exec(),
   ]);
 
@@ -167,8 +168,10 @@ export async function getUnavailableReason({
   }
 
   const closures = await VenueClosureModel.find({
-    date,
-    $or: [{ venue: venue._id }, { venue: null }],
+    $and: [
+      closureDateQuery(date),
+      { $or: [{ venue: venue._id }, { venue: null }] },
+    ],
   })
     .lean<ClosureLean[]>()
     .exec();

@@ -12,7 +12,8 @@ export const dynamic = "force-dynamic";
 const closureSchema = z
   .object({
     venueId: z.string().nullable().optional(),
-    date: z.string().regex(DATE_RE),
+    startDate: z.string().regex(DATE_RE),
+    endDate: z.string().regex(DATE_RE),
     startTime: z.string(),
     endTime: z.string(),
     reason: z.string().min(1).max(300),
@@ -20,6 +21,10 @@ const closureSchema = z
   .refine((v) => isValidTimeRange(v.startTime, v.endTime), {
     message: "Rentang jam tidak valid.",
     path: ["endTime"],
+  })
+  .refine((v) => v.endDate >= v.startDate, {
+    message: "Tanggal selesai tidak boleh sebelum tanggal mulai.",
+    path: ["endDate"],
   });
 
 function serializeClosure(closure: Record<string, unknown>, venueName = "") {
@@ -27,6 +32,8 @@ function serializeClosure(closure: Record<string, unknown>, venueName = "") {
     ...serializeDoc(closure as { _id: unknown }),
     venue: closure.venue ? String(closure.venue) : null,
     venueName,
+    startDate: String(closure.startDate ?? closure.date ?? ""),
+    endDate: String(closure.endDate ?? closure.startDate ?? closure.date ?? ""),
   };
 }
 
@@ -34,7 +41,7 @@ export async function GET() {
   try {
     await connectDB();
     const [closures, venues] = await Promise.all([
-      VenueClosureModel.find({}).sort({ date: -1, startTime: 1 }).lean().exec(),
+      VenueClosureModel.find({}).sort({ startDate: -1, date: -1, startTime: 1 }).lean().exec(),
       VenueModel.find({}).select({ name: 1 }).lean().exec(),
     ]);
     const venueNames = new Map(venues.map((venue) => [String(venue._id), venue.name]));
@@ -84,7 +91,8 @@ export async function POST(req: NextRequest) {
     await connectDB();
     const closure = await VenueClosureModel.create({
       venue,
-      date: parsed.data.date,
+      startDate: parsed.data.startDate,
+      endDate: parsed.data.endDate,
       startTime: parsed.data.startTime,
       endTime: parsed.data.endTime,
       reason: parsed.data.reason,

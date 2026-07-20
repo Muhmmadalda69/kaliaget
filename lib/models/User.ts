@@ -1,4 +1,4 @@
-import mongoose, { Schema, model, models } from "mongoose";
+import mongoose, { Schema } from "mongoose";
 
 const UserSchema = new Schema(
   {
@@ -19,4 +19,5 @@ const UserSchema = new Schema(
 
 export type UserDoc = mongoose.InferSchemaType<typeof UserSchema>;
 
-export const UserModel = models.User || model("User", UserSchema);
+export const UserModel =
+  mongoose.models.User || mongoose.model("User", UserSchema);

@@ -1,4 +1,4 @@
-import mongoose, { Schema, model, models } from "mongoose";
+import mongoose, { Schema } from "mongoose";
 
 export const BOOKING_STATUSES = [
   "pending",
@@ -36,4 +36,5 @@ export type BookingDoc = mongoose.InferSchemaType<typeof BookingSchema> & {
   _id: mongoose.Types.ObjectId;
 };
 
-export const BookingModel = models.Booking || model("Booking", BookingSchema);
+export const BookingModel =
+  mongoose.models.Booking || mongoose.model("Booking", BookingSchema);

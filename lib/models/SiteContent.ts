@@ -1,4 +1,4 @@
-import mongoose, { Schema, model, models } from "mongoose";
+import mongoose, { Schema } from "mongoose";
 
 /**
  * A single document holds the entire editable content tree for the site.
@@ -16,4 +16,4 @@ const SiteContentSchema = new Schema(
 export type SiteContentDoc = mongoose.InferSchemaType<typeof SiteContentSchema>;
 
 export const SiteContentModel =
-  models.SiteContent || model("SiteContent", SiteContentSchema);
+  mongoose.models.SiteContent || mongoose.model("SiteContent", SiteContentSchema);

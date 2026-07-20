@@ -1,4 +1,4 @@
-import mongoose, { Schema, model, models } from "mongoose";
+import mongoose, { Schema } from "mongoose";
 
 const BookingSettingSchema = new Schema(
   {
@@ -21,4 +21,5 @@ export type BookingSettingDoc = mongoose.InferSchemaType<
 };
 
 export const BookingSettingModel =
-  models.BookingSetting || model("BookingSetting", BookingSettingSchema);
+  mongoose.models.BookingSetting ||
+  mongoose.model("BookingSetting", BookingSettingSchema);

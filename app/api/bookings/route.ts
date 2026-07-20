@@ -6,9 +6,9 @@ import {
   getBookingSettings,
   getUnavailableReason,
   isValidTimeRange,
-  makeWhatsappUrl,
   serializeDoc,
 } from "@/lib/booking";
+import { makeWhatsappUrl } from "@/lib/whatsapp";
 import { formatHourRange } from "@/lib/time";
 import { BookingModel } from "@/lib/models/Booking";
 import { VenueModel } from "@/lib/models/Venue";

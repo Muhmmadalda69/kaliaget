@@ -1,30 +1,52 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
 import {
   AlertCircle,
   Building2,
   CalendarCheck,
+  CalendarDays,
   CalendarOff,
   CheckCircle2,
-  ExternalLink,
-  Leaf,
+  ChevronLeft,
+  ChevronRight,
+  Clock3,
+  LayoutDashboard,
   Loader2,
-  LogOut,
   MessageCircle,
   Pencil,
   RotateCcw,
   Save,
+  Search,
   Trash2,
+  Users,
   XCircle,
 } from "lucide-react";
+import {
+  addDays,
+  addMonths,
+  endOfMonth,
+  endOfWeek,
+  format,
+  isSameDay,
+  isSameMonth,
+  startOfMonth,
+  startOfWeek,
+  subMonths,
+} from "date-fns";
+import { id } from "date-fns/locale";
 import {
   END_TIME_OPTIONS,
   START_TIME_OPTIONS,
   formatHourRange,
   timeToMinutes,
 } from "@/lib/time";
+import { Calendar, type RangeValue } from "@/components/ui/calendar";
+import {
+  AdminMobileNavigation,
+  AdminSidebar,
+} from "@/components/admin/AdminNavigation";
+import { confirmDanger } from "@/lib/sweet-alert";
 
 type Venue = {
   _id: string;
@@ -57,7 +79,8 @@ type Closure = {
   _id: string;
   venue: string | null;
   venueName?: string;
-  date: string;
+  startDate: string;
+  endDate: string;
   startTime: string;
   endTime: string;
   reason: string;
@@ -68,7 +91,7 @@ type Settings = {
   confirmationMessage: string;
 };
 
-type Tab = "venues" | "bookings" | "closures" | "settings";
+type Tab = "dashboard" | "venues" | "bookings" | "closures" | "settings";
 
 const EMPTY_VENUE = {
   name: "",
@@ -81,7 +104,8 @@ const EMPTY_VENUE = {
 
 const EMPTY_CLOSURE = {
   venueId: "",
-  date: "",
+  startDate: "",
+  endDate: "",
   startTime: "",
   endTime: "",
   reason: "",
@@ -116,6 +140,23 @@ function formatDate(value: string) {
   }).format(new Date(`${value}T00:00:00`));
 }
 
+function formatDateRange(startDate: string, endDate: string) {
+  if (!startDate) return "-";
+  if (!endDate || startDate === endDate) return formatDate(startDate);
+  return `${formatDate(startDate)} – ${formatDate(endDate)}`;
+}
+
+function parseDateValue(value: string) {
+  return value ? new Date(`${value}T00:00:00`) : null;
+}
+
+function toDateValue(value: Date | null) {
+  if (!value) return "";
+  const local = new Date(value);
+  local.setMinutes(local.getMinutes() - local.getTimezoneOffset());
+  return local.toISOString().slice(0, 10);
+}
+
 async function readJson(res: Response) {
   const json = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(json.error || "Terjadi kesalahan.");
@@ -123,8 +164,7 @@ async function readJson(res: Response) {
 }
 
 export function BookingManager() {
-  const router = useRouter();
-  const [tab, setTab] = useState<Tab>("bookings");
+  const [tab, setTab] = useState<Tab>("dashboard");
   const [venues, setVenues] = useState<Venue[]>([]);
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [closures, setClosures] = useState<Closure[]>([]);
@@ -140,11 +180,40 @@ export function BookingManager() {
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [bookingSearch, setBookingSearch] = useState("");
+  const [venueSearch, setVenueSearch] = useState("");
 
   const pendingCount = useMemo(
     () => bookings.filter((booking) => booking.status === "pending").length,
     [bookings]
   );
+
+  const filteredBookings = useMemo(() => {
+    const query = bookingSearch.trim().toLowerCase();
+    if (!query) return bookings;
+    return bookings.filter((booking) =>
+      [
+        booking.venueName,
+        booking.name,
+        booking.community,
+        booking.whatsapp,
+        booking.date,
+        STATUS_LABELS[booking.status],
+      ]
+        .filter(Boolean)
+        .some((value) => String(value).toLowerCase().includes(query))
+    );
+  }, [bookingSearch, bookings]);
+
+  const filteredVenues = useMemo(() => {
+    const query = venueSearch.trim().toLowerCase();
+    if (!query) return venues;
+    return venues.filter((venue) =>
+      [venue.name, venue.description, venue.location, venue.capacity]
+        .filter((value) => value !== undefined && value !== null)
+        .some((value) => String(value).toLowerCase().includes(query))
+    );
+  }, [venueSearch, venues]);
 
   function showMessage(next: string) {
     setMessage(next);
@@ -190,12 +259,6 @@ export function BookingManager() {
     loadAll();
   }, []);
 
-  async function logout() {
-    await fetch("/api/auth/logout", { method: "POST" });
-    router.push("/admin/login");
-    router.refresh();
-  }
-
   async function saveVenue(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setSaving(true);
@@ -240,9 +303,11 @@ export function BookingManager() {
   }
 
   async function deleteVenue(id: string) {
-    if (!confirm("Hapus tempat ini? Booking lama tetap tersimpan sebagai arsip.")) {
-      return;
-    }
+    const confirmed = await confirmDanger({
+      title: "Hapus tempat?",
+      text: "Tempat akan dihapus, tetapi booking lama tetap tersimpan sebagai arsip.",
+    });
+    if (!confirmed) return;
     try {
       await fetch(`/api/admin/venues/${id}`, { method: "DELETE" }).then(readJson);
       await loadAll();
@@ -275,7 +340,11 @@ export function BookingManager() {
   }
 
   async function deleteBooking(id: string) {
-    if (!confirm("Hapus booking ini?")) return;
+    const confirmed = await confirmDanger({
+      title: "Hapus booking?",
+      text: "Data booking ini akan dihapus permanen.",
+    });
+    if (!confirmed) return;
     try {
       await fetch(`/api/admin/bookings/${id}`, { method: "DELETE" }).then(
         readJson
@@ -289,6 +358,10 @@ export function BookingManager() {
 
   async function saveClosure(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (!closureForm.startDate || !closureForm.endDate) {
+      showError("Pilih tanggal mulai dan tanggal selesai.");
+      return;
+    }
     setSaving(true);
     try {
       const payload = {
@@ -323,7 +396,8 @@ export function BookingManager() {
     setEditingClosureId(closure._id);
     setClosureForm({
       venueId: closure.venue ?? "",
-      date: closure.date,
+      startDate: closure.startDate,
+      endDate: closure.endDate,
       startTime: closure.startTime,
       endTime: closure.endTime,
       reason: closure.reason,
@@ -331,7 +405,11 @@ export function BookingManager() {
   }
 
   async function deleteClosure(id: string) {
-    if (!confirm("Hapus jadwal tutup ini?")) return;
+    const confirmed = await confirmDanger({
+      title: "Hapus jadwal tutup?",
+      text: "Rentang jadwal tutup ini akan dihapus permanen.",
+    });
+    if (!confirmed) return;
     try {
       await fetch(`/api/admin/closures/${id}`, { method: "DELETE" }).then(
         readJson
@@ -367,6 +445,7 @@ export function BookingManager() {
 
   const tabs: { key: Tab; label: string; icon: typeof Building2; count?: number }[] =
     [
+      { key: "dashboard", label: "Dashboard", icon: LayoutDashboard },
       { key: "bookings", label: "Booking", icon: CalendarCheck, count: pendingCount },
       { key: "venues", label: "Tempat", icon: Building2 },
       { key: "closures", label: "Jadwal Tutup", icon: CalendarOff },
@@ -375,45 +454,10 @@ export function BookingManager() {
 
   return (
     <div className="min-h-screen bg-cream">
-      <header className="sticky top-0 z-20 border-b border-primary/10 bg-white/90 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3">
-          <a href="/admin" className="flex items-center gap-2">
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-white">
-              <Leaf className="h-5 w-5" aria-hidden="true" />
-            </span>
-            <span className="font-heading text-lg font-semibold text-primary-dark">
-              Pinjam Tempat
-            </span>
-          </a>
-          <div className="flex items-center gap-1.5 sm:gap-2">
-            <a
-              href="/admin"
-              className="inline-flex cursor-pointer items-center justify-center rounded-full border border-primary/20 px-4 py-2 text-sm font-medium text-primary-dark hover:bg-primary/5"
-            >
-              CMS Konten
-            </a>
-            <a
-              href="/"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Lihat Situs"
-              className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full border border-primary/20 p-2 sm:px-4 sm:py-2 text-sm font-medium text-primary-dark hover:bg-primary/5"
-            >
-              <ExternalLink className="h-4 w-4" />
-              <span className="hidden sm:inline">Lihat Situs</span>
-            </a>
-            <button
-              onClick={logout}
-              aria-label="Keluar"
-              className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-ink/60 hover:bg-red-50 hover:text-red-600"
-            >
-              <LogOut className="h-5 w-5" />
-            </button>
-          </div>
-        </div>
-      </header>
-
-      <main className="mx-auto max-w-7xl px-4 py-6">
+      <AdminSidebar current="booking" />
+      <div className="min-h-screen transition-[margin] duration-300 lg:ml-[280px] peer-data-[collapsed=true]/sidebar:lg:ml-[88px]">
+        <AdminMobileNavigation current="booking" />
+        <main className="mx-auto max-w-[1500px] px-4 py-6 pb-32 lg:pb-6">
         <div className="mb-6 flex flex-wrap gap-2">
           {tabs.map((item) => {
             const Icon = item.icon;
@@ -423,19 +467,17 @@ export function BookingManager() {
                 key={item.key}
                 type="button"
                 onClick={() => setTab(item.key)}
-                className={`inline-flex cursor-pointer items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
-                  active
+                className={`inline-flex cursor-pointer items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition-colors ${active
                     ? "bg-primary text-white"
                     : "bg-white text-ink/70 hover:bg-primary/10"
-                }`}
+                  }`}
               >
                 <Icon className="h-4 w-4" aria-hidden="true" />
                 {item.label}
                 {item.count ? (
                   <span
-                    className={`rounded-full px-2 py-0.5 text-xs ${
-                      active ? "bg-white text-primary" : "bg-accent text-white"
-                    }`}
+                    className={`rounded-full px-2 py-0.5 text-xs ${active ? "bg-white text-primary" : "bg-accent text-white"
+                      }`}
                   >
                     {item.count}
                   </span>
@@ -451,12 +493,29 @@ export function BookingManager() {
           </div>
         ) : (
           <>
+            {tab === "dashboard" && (
+              <BookingDashboard
+                bookings={bookings}
+                venues={venues}
+                closures={closures}
+                onOpenBookings={() => setTab("bookings")}
+              />
+            )}
+
             {tab === "bookings" && (
               <section className="space-y-4">
-                {bookings.length === 0 ? (
-                  <EmptyState text="Belum ada request booking." />
+                <SearchField
+                  value={bookingSearch}
+                  onChange={setBookingSearch}
+                  placeholder="Cari nama, tempat, komunitas, WhatsApp, tanggal, atau status..."
+                  resultCount={filteredBookings.length}
+                />
+                {filteredBookings.length === 0 ? (
+                  <EmptyState
+                    text={bookingSearch ? "Booking yang dicari tidak ditemukan." : "Belum ada request booking."}
+                  />
                 ) : (
-                  bookings.map((booking) => (
+                  filteredBookings.map((booking) => (
                     <article
                       key={booking._id}
                       className="rounded-organic border border-primary/10 bg-white p-5 shadow-glass"
@@ -494,22 +553,26 @@ export function BookingManager() {
                         </div>
 
                         <div className="flex flex-wrap gap-2 lg:justify-end">
-                          <IconButton
-                            label="Approve"
-                            tone="primary"
-                            icon={CheckCircle2}
-                            onClick={() =>
-                              updateBookingStatus(booking._id, "approved")
-                            }
-                          />
-                          <IconButton
-                            label="Tolak"
-                            tone="danger"
-                            icon={XCircle}
-                            onClick={() =>
-                              updateBookingStatus(booking._id, "rejected")
-                            }
-                          />
+                          {booking.status !== "approved" && (
+                            <IconButton
+                              label="Approve"
+                              tone="primary"
+                              icon={CheckCircle2}
+                              onClick={() =>
+                                updateBookingStatus(booking._id, "approved")
+                              }
+                            />
+                          )}
+                          {booking.status !== "rejected" && (
+                            <IconButton
+                              label="Tolak"
+                              tone="danger"
+                              icon={XCircle}
+                              onClick={() =>
+                                updateBookingStatus(booking._id, "rejected")
+                              }
+                            />
+                          )}
                           {booking.status !== "pending" && (
                             <IconButton
                               label="Pending"
@@ -645,11 +708,19 @@ export function BookingManager() {
                   </div>
                 </form>
 
-                <div className="grid gap-4">
-                  {venues.length === 0 ? (
-                    <EmptyState text="Belum ada tempat. Tambahkan dari form di samping." />
+                <div className="grid content-start gap-4">
+                  <SearchField
+                    value={venueSearch}
+                    onChange={setVenueSearch}
+                    placeholder="Cari nama tempat, lokasi, deskripsi, atau kapasitas..."
+                    resultCount={filteredVenues.length}
+                  />
+                  {filteredVenues.length === 0 ? (
+                    <EmptyState
+                      text={venueSearch ? "Tempat yang dicari tidak ditemukan." : "Belum ada tempat. Tambahkan dari form di samping."}
+                    />
                   ) : (
-                    venues.map((venue) => (
+                    filteredVenues.map((venue) => (
                       <article
                         key={venue._id}
                         className="rounded-organic border border-primary/10 bg-white p-5 shadow-glass"
@@ -661,11 +732,10 @@ export function BookingManager() {
                                 {venue.name}
                               </h3>
                               <span
-                                className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                                  venue.active
+                                className={`rounded-full px-3 py-1 text-xs font-semibold ${venue.active
                                     ? "bg-primary/10 text-primary"
                                     : "bg-ink/10 text-ink/60"
-                                }`}
+                                  }`}
                               >
                                 {venue.active ? "Aktif" : "Nonaktif"}
                               </span>
@@ -733,16 +803,25 @@ export function BookingManager() {
                         ))}
                       </select>
                     </Field>
-                    <Field label="Tanggal">
-                      <input
-                        type="date"
-                        min={todayValue()}
-                        required
-                        value={closureForm.date}
-                        onChange={(e) =>
-                          setClosureForm({ ...closureForm, date: e.target.value })
+                    <Field label="Rentang tanggal">
+                      <Calendar
+                        allowClear
+                        minValue={parseDateValue(todayValue()) ?? undefined}
+                        value={
+                          closureForm.startDate
+                            ? {
+                                start: parseDateValue(closureForm.startDate),
+                                end: parseDateValue(closureForm.endDate),
+                              }
+                            : null
                         }
-                        className="input-admin"
+                        onChange={(range: RangeValue | null) =>
+                          setClosureForm({
+                            ...closureForm,
+                            startDate: toDateValue(range?.start ?? null),
+                            endDate: toDateValue(range?.end ?? null),
+                          })
+                        }
                       />
                     </Field>
                     <div className="grid gap-4 sm:grid-cols-2">
@@ -766,7 +845,7 @@ export function BookingManager() {
                               disabled={
                                 Boolean(closureForm.endTime) &&
                                 timeToMinutes(option.value) >=
-                                  timeToMinutes(closureForm.endTime)
+                                timeToMinutes(closureForm.endTime)
                               }
                             >
                               {option.label}
@@ -794,7 +873,7 @@ export function BookingManager() {
                               disabled={
                                 Boolean(closureForm.startTime) &&
                                 timeToMinutes(option.value) <=
-                                  timeToMinutes(closureForm.startTime)
+                                timeToMinutes(closureForm.startTime)
                               }
                             >
                               {option.label}
@@ -871,7 +950,7 @@ export function BookingManager() {
                               {closure.venueName || "Semua tempat"}
                             </h3>
                             <p className="mt-2 text-sm text-ink/70">
-                              {formatDate(closure.date)} pukul{" "}
+                              {formatDateRange(closure.startDate, closure.endDate)} pukul{" "}
                               {formatHourRange(closure.startTime, closure.endTime)}
                             </p>
                             <p className="mt-2 text-sm font-medium text-red-600">
@@ -950,7 +1029,8 @@ export function BookingManager() {
             )}
           </>
         )}
-      </main>
+        </main>
+      </div>
 
       {(message || error) && (
         <div
@@ -967,6 +1047,319 @@ export function BookingManager() {
         </div>
       )}
     </div>
+  );
+}
+
+function SearchField({
+  value,
+  onChange,
+  placeholder,
+  resultCount,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  placeholder: string;
+  resultCount: number;
+}) {
+  return (
+    <div className="rounded-2xl border border-primary/10 bg-white p-3 shadow-glass">
+      <div className="relative">
+        <Search
+          className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-ink/35"
+          aria-hidden="true"
+        />
+        <input
+          type="search"
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+          placeholder={placeholder}
+          className="w-full rounded-xl border border-primary/15 bg-cream py-3 pl-11 pr-20 text-sm text-ink outline-none transition-colors placeholder:text-ink/35 focus:border-primary"
+        />
+        <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-xs font-semibold text-ink/40">
+          {resultCount} hasil
+        </span>
+      </div>
+    </div>
+  );
+}
+
+function BookingDashboard({
+  bookings,
+  venues,
+  closures,
+  onOpenBookings,
+}: {
+  bookings: Booking[];
+  venues: Venue[];
+  closures: Closure[];
+  onOpenBookings: () => void;
+}) {
+  const today = todayValue();
+  const [month, setMonth] = useState(() => startOfMonth(new Date()));
+  const [selectedDate, setSelectedDate] = useState(today);
+
+  const calendarDays = useMemo(() => {
+    const firstDay = startOfWeek(startOfMonth(month), { weekStartsOn: 1 });
+    const lastDay = endOfWeek(endOfMonth(month), { weekStartsOn: 1 });
+    const days: Date[] = [];
+    for (let day = firstDay; day <= lastDay; day = addDays(day, 1)) {
+      days.push(day);
+    }
+    return days;
+  }, [month]);
+
+  const calendarBookings = useMemo(
+    () =>
+      bookings.filter(
+        (booking) => booking.status === "approved" || booking.status === "pending"
+      ),
+    [bookings]
+  );
+
+  const selectedBookings = calendarBookings
+    .filter((booking) => booking.date === selectedDate)
+    .sort((a, b) => a.startTime.localeCompare(b.startTime));
+  const selectedClosures = closures.filter(
+    (closure) => closure.startDate <= selectedDate && closure.endDate >= selectedDate
+  );
+
+  const stats = [
+    {
+      label: "Menunggu Approval",
+      value: bookings.filter((booking) => booking.status === "pending").length,
+      note: "Perlu ditinjau",
+      icon: Clock3,
+      tone: "bg-amber-50 text-amber-700",
+    },
+    {
+      label: "Booking Mendatang",
+      value: bookings.filter(
+        (booking) => booking.status === "approved" && booking.date >= today
+      ).length,
+      note: "Sudah disetujui",
+      icon: CalendarCheck,
+      tone: "bg-primary/10 text-primary",
+    },
+    {
+      label: "Tempat Aktif",
+      value: venues.filter((venue) => venue.active).length,
+      note: `Dari ${venues.length} tempat`,
+      icon: Building2,
+      tone: "bg-sky-50 text-sky-700",
+    },
+    {
+      label: "Total Pemohon",
+      value: new Set(bookings.map((booking) => booking.whatsapp)).size,
+      note: "Nomor WhatsApp unik",
+      icon: Users,
+      tone: "bg-violet-50 text-violet-700",
+    },
+  ];
+
+  return (
+    <section className="space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="text-sm font-semibold uppercase tracking-wider text-accent">
+            Ringkasan Pinjam Tempat
+          </p>
+          <h1 className="mt-1 font-heading text-3xl font-semibold text-primary-dark">
+            Dashboard Booking
+          </h1>
+          <p className="mt-1 text-sm text-ink/55">
+            Pantau permintaan, tempat aktif, dan jadwal dalam satu tampilan.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={onOpenBookings}
+          className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary-dark"
+        >
+          <CalendarCheck className="h-4 w-4" /> Kelola Booking
+        </button>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {stats.map((stat) => {
+          const Icon = stat.icon;
+          return (
+            <article
+              key={stat.label}
+              className="rounded-2xl border border-primary/10 bg-white p-5 shadow-glass"
+            >
+              <div className={`flex h-11 w-11 items-center justify-center rounded-full ${stat.tone}`}>
+                <Icon className="h-5 w-5" />
+              </div>
+              <p className="mt-4 text-3xl font-bold text-primary-dark">{stat.value}</p>
+              <h2 className="mt-1 text-sm font-semibold text-ink/80">{stat.label}</h2>
+              <p className="mt-1 text-xs text-ink/45">{stat.note}</p>
+            </article>
+          );
+        })}
+      </div>
+
+      <div className="overflow-hidden rounded-organic border border-primary/10 bg-white shadow-glass">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-primary/10 px-5 py-4">
+          <div>
+            <div className="flex items-center gap-2">
+              <CalendarDays className="h-5 w-5 text-primary" />
+              <h2 className="font-heading text-xl font-semibold capitalize text-primary-dark">
+                {format(month, "MMMM yyyy", { locale: id })}
+              </h2>
+            </div>
+            <div className="mt-2 flex flex-wrap gap-3 text-xs text-ink/55">
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-2.5 w-2.5 rounded-full bg-primary" /> Disetujui
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-2.5 w-2.5 rounded-full bg-amber-400" /> Menunggu
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-2.5 w-2.5 rounded-full bg-red-400" /> Jadwal tutup
+              </span>
+            </div>
+          </div>
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => setMonth((current) => subMonths(current, 1))}
+              aria-label="Bulan sebelumnya"
+              className="rounded-full border border-primary/15 p-2 text-primary-dark hover:bg-primary/5"
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMonth(startOfMonth(new Date()));
+                setSelectedDate(today);
+              }}
+              className="rounded-full border border-primary/15 px-4 py-2 text-xs font-semibold text-primary-dark hover:bg-primary/5"
+            >
+              Hari ini
+            </button>
+            <button
+              type="button"
+              onClick={() => setMonth((current) => addMonths(current, 1))}
+              aria-label="Bulan berikutnya"
+              className="rounded-full border border-primary/15 p-2 text-primary-dark hover:bg-primary/5"
+            >
+              <ChevronRight className="h-4 w-4" />
+            </button>
+          </div>
+        </div>
+
+        <div className="overflow-x-auto">
+          <div className="min-w-[820px]">
+            <div className="grid grid-cols-7 border-b border-primary/10 bg-cream/70 text-center text-[11px] font-bold uppercase tracking-wide text-ink/45">
+              {['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'].map((day) => (
+                <div key={day} className="py-2.5">{day}</div>
+              ))}
+            </div>
+            <div className="grid grid-cols-7">
+              {calendarDays.map((day) => {
+                const key = format(day, "yyyy-MM-dd");
+                const dayBookings = calendarBookings
+                  .filter((booking) => booking.date === key)
+                  .sort((a, b) => a.startTime.localeCompare(b.startTime));
+                const dayClosures = closures.filter(
+                  (closure) => closure.startDate <= key && closure.endDate >= key
+                );
+                const selected = key === selectedDate;
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => setSelectedDate(key)}
+                    className={`min-h-32 border-b border-r border-primary/10 p-2 text-left align-top transition-colors hover:bg-primary/[0.04] ${
+                      selected ? "bg-primary/[0.07] ring-2 ring-inset ring-primary/30" : ""
+                    } ${isSameMonth(day, month) ? "bg-white" : "bg-ink/[0.025]"}`}
+                  >
+                    <span
+                      className={`flex h-7 w-7 items-center justify-center rounded-full text-xs font-semibold ${
+                        isSameDay(day, new Date())
+                          ? "bg-primary text-white"
+                          : isSameMonth(day, month)
+                            ? "text-ink/70"
+                            : "text-ink/25"
+                      }`}
+                    >
+                      {format(day, "d")}
+                    </span>
+                    <div className="mt-1.5 grid gap-1">
+                      {dayBookings.slice(0, 3).map((booking) => (
+                        <span
+                          key={booking._id}
+                          className={`truncate rounded-md px-1.5 py-1 text-[10px] font-semibold ${
+                            booking.status === "approved"
+                              ? "bg-primary/10 text-primary-dark"
+                              : "bg-amber-50 text-amber-700"
+                          }`}
+                        >
+                          {booking.startTime} · {booking.venueName}
+                        </span>
+                      ))}
+                      {dayClosures.length > 0 && (
+                        <span className="truncate rounded-md bg-red-50 px-1.5 py-1 text-[10px] font-semibold text-red-600">
+                          Tutup · {dayClosures[0].venueName || "Semua tempat"}
+                        </span>
+                      )}
+                      {dayBookings.length > 3 && (
+                        <span className="px-1 text-[10px] font-semibold text-ink/40">
+                          +{dayBookings.length - 3} jadwal lagi
+                        </span>
+                      )}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+
+        <div className="border-t border-primary/10 p-5">
+          <h3 className="font-heading text-lg font-semibold text-primary-dark">
+            Jadwal {formatDate(selectedDate)}
+          </h3>
+          {selectedBookings.length === 0 && selectedClosures.length === 0 ? (
+            <p className="mt-2 text-sm text-ink/50">Tidak ada jadwal pada tanggal ini.</p>
+          ) : (
+            <div className="mt-3 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+              {selectedBookings.map((booking) => (
+                <article
+                  key={booking._id}
+                  className="rounded-xl border border-primary/10 bg-cream/60 p-4"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <strong className="truncate text-sm text-primary-dark">{booking.venueName}</strong>
+                    <span className={`rounded-full px-2 py-1 text-[10px] font-bold ${STATUS_STYLES[booking.status]}`}>
+                      {STATUS_LABELS[booking.status]}
+                    </span>
+                  </div>
+                  <p className="mt-2 text-sm font-semibold text-ink/75">
+                    {formatHourRange(booking.startTime, booking.endTime)}
+                  </p>
+                  <p className="mt-1 text-xs text-ink/55">{booking.name}</p>
+                </article>
+              ))}
+              {selectedClosures.map((closure) => (
+                <article
+                  key={closure._id}
+                  className="rounded-xl border border-red-100 bg-red-50 p-4"
+                >
+                  <strong className="text-sm text-red-700">
+                    Ditutup · {closure.venueName || "Semua tempat"}
+                  </strong>
+                  <p className="mt-2 text-xs text-red-600">
+                    {formatHourRange(closure.startTime, closure.endTime)} · {closure.reason}
+                  </p>
+                </article>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
   );
 }
 

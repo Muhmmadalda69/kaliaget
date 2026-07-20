@@ -4,33 +4,18 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   Save,
-  LogOut,
-  ExternalLink,
-  Leaf,
   Loader2,
   CheckCircle2,
   AlertCircle,
-  CalendarCheck,
 } from "lucide-react";
 import { JsonEditor } from "@/components/admin/JsonEditor";
-import { SectionSheet } from "@/components/admin/SectionSheet";
+import {
+  AdminMobileNavigation,
+  AdminSidebar,
+  CONTENT_SECTION_LABELS,
+} from "@/components/admin/AdminNavigation";
 
 type Content = Record<string, unknown>;
-
-const SECTION_LABELS: Record<string, string> = {
-  site: "Identitas Situs",
-  nav: "Navigasi",
-  hero: "Hero",
-  about: "Tentang",
-  features: "Pertanian",
-  community: "Komunitas",
-  space: "Organik Space",
-  gallery: "Galeri",
-  testimonials: "Testimoni",
-  cta: "Ajakan (CTA)",
-  contact: "Kontak",
-  footer: "Footer",
-};
 
 export default function AdminPage() {
   const router = useRouter();
@@ -40,6 +25,13 @@ export default function AdminPage() {
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const requestedSection = new URLSearchParams(window.location.search).get("section");
+    if (requestedSection && CONTENT_SECTION_LABELS[requestedSection]) {
+      setActive(requestedSection);
+    }
+  }, []);
 
   useEffect(() => {
     fetch("/api/content")
@@ -84,12 +76,6 @@ export default function AdminPage() {
     }
   }
 
-  async function logout() {
-    await fetch("/api/auth/logout", { method: "POST" });
-    router.push("/admin/login");
-    router.refresh();
-  }
-
   if (loading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-cream">
@@ -110,72 +96,34 @@ export default function AdminPage() {
 
   return (
     <div className="min-h-screen bg-cream">
-      {/* Top bar */}
-      <header className="sticky top-0 z-20 border-b border-primary/10 bg-white/90 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3">
-          <div className="flex items-center gap-2">
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-white">
-              <Leaf className="h-5 w-5" aria-hidden="true" />
-            </span>
-            <span className="font-heading text-lg font-semibold text-primary-dark">
-              Kaliaget CMS
-            </span>
-          </div>
-          <div className="flex items-center gap-1.5 sm:gap-2">
-            <a
-              href="/admin/booking"
-              aria-label="Kelola Pinjam Tempat"
-              className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full border border-primary/20 p-2 sm:px-4 sm:py-2 text-sm font-medium text-primary-dark hover:bg-primary/5"
-            >
-              <CalendarCheck className="h-4 w-4" />
-              <span className="hidden sm:inline">Pinjam Tempat</span>
-            </a>
-            <a
-              href="/"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Lihat Situs"
-              className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full border border-primary/20 p-2 sm:px-4 sm:py-2 text-sm font-medium text-primary-dark hover:bg-primary/5"
-            >
-              <ExternalLink className="h-4 w-4" />
-              <span className="hidden sm:inline">Lihat Situs</span>
-            </a>
-            <button
-              onClick={logout}
-              aria-label="Keluar"
-              className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-ink/60 hover:bg-red-50 hover:text-red-600"
-            >
-              <LogOut className="h-5 w-5" />
-            </button>
-          </div>
-        </div>
-      </header>
+      <AdminSidebar
+        current="content"
+        sections={sections}
+        activeSection={active}
+        onSelectSection={(key) => {
+          setActive(key);
+          window.history.replaceState(null, "", `/admin?section=${encodeURIComponent(key)}`);
+        }}
+      />
 
-      <div className="mx-auto grid max-w-7xl gap-6 px-4 py-6 lg:grid-cols-[220px_1fr]">
-        {/* Desktop sidebar */}
-        <nav className="hidden lg:sticky lg:top-20 lg:block lg:self-start">
-          <ul className="flex flex-col gap-2">
-            {sections.map((key) => (
-              <li key={key}>
-                <button
-                  onClick={() => setActive(key)}
-                  className={`w-full cursor-pointer rounded-xl px-4 py-2.5 text-left text-sm font-medium transition-colors ${active === key
-                      ? "bg-primary text-white"
-                      : "text-ink/70 hover:bg-primary/10"
-                    }`}
-                >
-                  {SECTION_LABELS[key] ?? key}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </nav>
+      <div className="min-h-screen transition-[margin] duration-300 lg:ml-[280px] peer-data-[collapsed=true]/sidebar:lg:ml-[88px]">
+        <AdminMobileNavigation
+          current="content"
+          sections={sections}
+          activeSection={active}
+          onSelectSection={(key) => {
+            setActive(key);
+            window.history.replaceState(null, "", `/admin?section=${encodeURIComponent(key)}`);
+          }}
+        />
+
+        <main className="mx-auto max-w-[1500px] px-4 py-6 pb-32 lg:pb-6">
 
         {/* Editor. Extra bottom padding on mobile so the peeking bottom
             sheet never covers the last fields. */}
-        <section className="overflow-x-hidden rounded-organic border border-primary/10 bg-white p-4 pb-28 sm:p-7 lg:pb-7">
+        <section className="overflow-x-hidden rounded-organic border border-primary/10 bg-white p-4 sm:p-7">
           <h2 className="mb-5 border-b border-primary/10 pb-4 font-heading text-xl font-semibold text-primary-dark">
-            {SECTION_LABELS[active] ?? active}
+            {CONTENT_SECTION_LABELS[active] ?? active}
           </h2>
           <JsonEditor
             value={content[active]}
@@ -196,15 +144,8 @@ export default function AdminPage() {
             </button>
           </div>
         </section>
+        </main>
       </div>
-
-      {/* Persistent draggable bottom sheet — mobile section navigation */}
-      <SectionSheet
-        sections={sections}
-        active={active}
-        labels={SECTION_LABELS}
-        onSelect={(key) => setActive(key)}
-      />
 
       {/* Toast — save feedback (visible on all screen sizes) */}
       {(message || error) && (

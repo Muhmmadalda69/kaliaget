@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { MapPin, Mail, Phone, Send, Instagram, Facebook, Youtube } from "lucide-react";
 import type { SiteContent } from "@/lib/types";
+import { cleanWhatsapp } from "@/lib/whatsapp";
 
 const SOCIAL_ICONS: Record<string, typeof Instagram> = {
   instagram: Instagram,
@@ -76,7 +77,7 @@ export default function Contact({
                 <Phone className="h-5 w-5" aria-hidden="true" />
               </span>
               <a
-                href={`tel:${contact.phone}`}
+                href={`https://wa.me/${cleanWhatsapp(contact.phone)}`}
                 className="cursor-pointer text-ink/80 hover:text-primary"
               >
                 {contact.phone}

@@ -11,7 +11,8 @@ export const dynamic = "force-dynamic";
 const closureSchema = z
   .object({
     venueId: z.string().nullable().optional(),
-    date: z.string().regex(DATE_RE),
+    startDate: z.string().regex(DATE_RE),
+    endDate: z.string().regex(DATE_RE),
     startTime: z.string(),
     endTime: z.string(),
     reason: z.string().min(1).max(300),
@@ -19,6 +20,10 @@ const closureSchema = z
   .refine((v) => isValidTimeRange(v.startTime, v.endTime), {
     message: "Rentang jam tidak valid.",
     path: ["endTime"],
+  })
+  .refine((v) => v.endDate >= v.startDate, {
+    message: "Tanggal selesai tidak boleh sebelum tanggal mulai.",
+    path: ["endDate"],
   });
 
 export async function PUT(
@@ -59,7 +64,8 @@ export async function PUT(
       id,
       {
         venue,
-        date: parsed.data.date,
+        startDate: parsed.data.startDate,
+        endDate: parsed.data.endDate,
         startTime: parsed.data.startTime,
         endTime: parsed.data.endTime,
         reason: parsed.data.reason,

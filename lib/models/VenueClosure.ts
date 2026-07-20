@@ -1,9 +1,12 @@
-import mongoose, { Schema, model, models } from "mongoose";
+import mongoose, { Schema } from "mongoose";
 
 const VenueClosureSchema = new Schema(
   {
     venue: { type: Schema.Types.ObjectId, ref: "Venue", default: null },
-    date: { type: String, required: true, trim: true },
+    // `date` is retained for backward compatibility with existing single-day records.
+    date: { type: String, trim: true },
+    startDate: { type: String, trim: true },
+    endDate: { type: String, trim: true },
     startTime: { type: String, required: true, trim: true },
     endTime: { type: String, required: true, trim: true },
     reason: { type: String, required: true, trim: true, maxlength: 300 },
@@ -11,7 +14,8 @@ const VenueClosureSchema = new Schema(
   { timestamps: true }
 );
 
-VenueClosureSchema.index({ venue: 1, date: 1, startTime: 1, endTime: 1 });
+VenueClosureSchema.index({ venue: 1, startDate: 1, endDate: 1, startTime: 1, endTime: 1 });
+VenueClosureSchema.index({ venue: 1, date: 1 });
 
 export type VenueClosureDoc = mongoose.InferSchemaType<
   typeof VenueClosureSchema
@@ -20,4 +24,5 @@ export type VenueClosureDoc = mongoose.InferSchemaType<
 };
 
 export const VenueClosureModel =
-  models.VenueClosure || model("VenueClosure", VenueClosureSchema);
+  mongoose.models.VenueClosure ||
+  mongoose.model("VenueClosure", VenueClosureSchema);

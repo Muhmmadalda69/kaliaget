@@ -1,4 +1,4 @@
-import mongoose, { Schema, model, models } from "mongoose";
+import mongoose, { Schema } from "mongoose";
 
 const VenueSchema = new Schema(
   {
@@ -16,4 +16,5 @@ export type VenueDoc = mongoose.InferSchemaType<typeof VenueSchema> & {
   _id: mongoose.Types.ObjectId;
 };
 
-export const VenueModel = models.Venue || model("Venue", VenueSchema);
+export const VenueModel =
+  mongoose.models.Venue || mongoose.model("Venue", VenueSchema);
