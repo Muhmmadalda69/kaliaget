@@ -41,6 +41,50 @@ function formatSentAt(value?: string) {
   }).format(new Date(value));
 }
 
+function MessageSkeleton() {
+  return (
+    <div className="grid gap-4">
+      {Array.from({ length: 4 }).map((_, i) => (
+        <div
+          key={i}
+          className={`rounded-organic border bg-white p-5 shadow-glass ${
+            i === 0 ? "border-accent/40 ring-2 ring-accent/10" : "border-primary/10"
+          }`}
+        >
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+            {/* Left: content */}
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-2">
+                <div className="h-6 w-32 animate-pulse rounded-lg bg-ink/8" />
+                {i === 0 && (
+                  <div className="h-5 w-12 animate-pulse rounded-full bg-accent/20" />
+                )}
+              </div>
+              <div className="mt-2 h-4 w-48 animate-pulse rounded-full bg-primary/10" />
+              <div className="mt-1 h-3 w-28 animate-pulse rounded-full bg-ink/5" />
+              {/* Message body */}
+              <div className="mt-4 rounded-xl bg-cream p-4">
+                <div className="h-3 w-full animate-pulse rounded-full bg-ink/8" />
+                <div className="mt-2 h-3 w-5/6 animate-pulse rounded-full bg-ink/6" />
+                <div className="mt-2 h-3 w-4/6 animate-pulse rounded-full bg-ink/5" />
+                {i % 2 === 0 && (
+                  <div className="mt-2 h-3 w-3/6 animate-pulse rounded-full bg-ink/4" />
+                )}
+              </div>
+            </div>
+            {/* Right: action buttons */}
+            <div className="flex shrink-0 flex-wrap gap-2">
+              <div className="h-8 w-28 animate-pulse rounded-full bg-primary/15" />
+              <div className="h-8 w-28 animate-pulse rounded-full bg-ink/8" />
+              <div className="h-8 w-8 animate-pulse rounded-full bg-red-50" />
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export function MessageManager() {
   const [messages, setMessages] = useState<ContactMessage[]>([]);
   const [loading, setLoading] = useState(true);
@@ -138,9 +182,7 @@ export function MessageManager() {
         </div>
 
         {loading ? (
-          <div className="flex min-h-64 items-center justify-center rounded-organic bg-white shadow-glass">
-            <Loader2 className="h-8 w-8 animate-spin text-primary" />
-          </div>
+          <MessageSkeleton />
         ) : messages.length === 0 ? (
           <div className="rounded-organic border border-primary/10 bg-white px-6 py-16 text-center shadow-glass">
             <Mail className="mx-auto h-10 w-10 text-primary/35" />

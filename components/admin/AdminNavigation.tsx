@@ -11,7 +11,8 @@ import {
   Mail,
   PanelLeftClose,
   PanelLeftOpen,
-  ShieldCheck,
+  MoreHorizontal,
+  Ticket,
 } from "lucide-react";
 
 export const CONTENT_SECTION_LABELS: Record<string, string> = {
@@ -29,7 +30,7 @@ export const CONTENT_SECTION_LABELS: Record<string, string> = {
   footer: "Footer",
 };
 
-type AdminArea = "content" | "messages" | "booking";
+type AdminArea = "content" | "messages" | "booking" | "events";
 
 type NavigationProps = {
   current: AdminArea;
@@ -215,6 +216,21 @@ export function AdminSidebar({
             </span>
             {!collapsed && <span>Pinjam Tempat</span>}
           </a>
+
+          <a
+            href="/admin/events"
+            title={collapsed ? "Event" : undefined}
+            className={`mt-1 flex items-center rounded-2xl py-2.5 text-sm font-semibold transition-colors ${collapsed ? "justify-center px-2" : "gap-3 px-3"
+              } ${current === "events"
+                ? "bg-[#d9fdd3] text-[#075e54]"
+                : "text-[#3b4a54] hover:bg-[#e9edef]"
+              }`}
+          >
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white shadow-sm">
+              <Ticket className="h-4 w-4" />
+            </span>
+            {!collapsed && <span>Event</span>}
+          </a>
         </nav>
 
         <div className="shrink-0 border-t border-[#d8e2dd] p-2.5">
@@ -258,6 +274,7 @@ export function AdminMobileNavigation({
 }: NavigationProps) {
   const router = useRouter();
   const [contentOpen, setContentOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
 
   async function logout() {
     await fetch("/api/auth/logout", { method: "POST" });
@@ -288,10 +305,28 @@ export function AdminMobileNavigation({
           </div>
         </div>
 
+        <div
+          className={`grid transition-[grid-template-rows,opacity] duration-200 ${moreOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}
+        >
+          <div className="overflow-hidden">
+            <div className="grid grid-cols-2 gap-2 border-b border-[#d8e2dd] bg-white/80 p-3">
+              <a href="/" target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 rounded-xl bg-[#e9edef] px-3 py-3 text-xs font-semibold text-[#3b4a54]">
+                <ExternalLink className="h-4 w-4" /> Lihat Situs
+              </a>
+              <button type="button" onClick={logout} className="flex items-center justify-center gap-2 rounded-xl bg-red-50 px-3 py-3 text-xs font-semibold text-red-600">
+                <LogOut className="h-4 w-4" /> Logout
+              </button>
+            </div>
+          </div>
+        </div>
+
         <div className="grid grid-cols-5 gap-1 p-2">
           <button
             type="button"
-            onClick={() => setContentOpen((open) => !open)}
+            onClick={() => {
+              setMoreOpen(false);
+              setContentOpen((open) => !open);
+            }}
             aria-expanded={contentOpen}
             className={`relative flex min-w-0 flex-col items-center justify-center gap-1 rounded-2xl px-1 py-2 text-[10px] font-semibold transition-colors ${current === "content"
                 ? "bg-[#d9fdd3] text-[#075e54]"
@@ -326,21 +361,23 @@ export function AdminMobileNavigation({
             <span className="truncate">Pinjam</span>
           </a>
           <a
-            href="/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex min-w-0 flex-col items-center justify-center gap-1 rounded-2xl px-1 py-2 text-[10px] font-semibold text-[#3b4a54] transition-colors hover:bg-[#e9edef]"
+            href="/admin/events"
+            className={`flex min-w-0 flex-col items-center justify-center gap-1 rounded-2xl px-1 py-2 text-[10px] font-semibold transition-colors ${current === "events" ? "bg-[#d9fdd3] text-[#075e54]" : "text-[#3b4a54] hover:bg-[#e9edef]"}`}
           >
-            <ExternalLink className="h-5 w-5" />
-            <span className="truncate">Lihat Situs</span>
+            <Ticket className="h-5 w-5" />
+            <span className="truncate">Event</span>
           </a>
           <button
             type="button"
-            onClick={logout}
-            className="flex min-w-0 flex-col items-center justify-center gap-1 rounded-2xl px-1 py-2 text-[10px] font-semibold text-red-600 transition-colors hover:bg-red-50"
+            onClick={() => {
+              setContentOpen(false);
+              setMoreOpen((open) => !open);
+            }}
+            aria-expanded={moreOpen}
+            className={`flex min-w-0 flex-col items-center justify-center gap-1 rounded-2xl px-1 py-2 text-[10px] font-semibold transition-colors ${moreOpen ? "bg-[#e9edef] text-[#075e54]" : "text-[#3b4a54] hover:bg-[#e9edef]"}`}
           >
-            <LogOut className="h-5 w-5" />
-            <span className="truncate">Logout</span>
+            <MoreHorizontal className="h-5 w-5" />
+            <span className="truncate">Lainnya</span>
           </button>
         </div>
       </div>

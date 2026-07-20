@@ -12,6 +12,7 @@
       { "label": "Pertanian", "href": "#features" },
       { "label": "Komunitas", "href": "#community" },
       { "label": "Organik Space", "href": "#space" },
+      { "label": "Event", "href": "/events" },
       { "label": "Pinjam Tempat", "href": "/booking" },
       { "label": "Galeri", "href": "#gallery" },
       { "label": "Kontak", "href": "#contact" }

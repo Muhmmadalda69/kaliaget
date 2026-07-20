@@ -14,6 +14,24 @@ import {
   Send,
   Users,
 } from "lucide-react";
+
+function VenueSkeleton() {
+  return (
+    <div className="min-h-[168px] animate-pulse rounded-2xl border border-primary/10 bg-white p-4 shadow-glass">
+      <div className="flex items-start justify-between gap-3">
+        <div className="h-10 w-10 rounded-xl bg-primary/10" />
+        <div className="h-6 w-20 rounded-full bg-primary/10" />
+      </div>
+      <div className="mt-4 h-5 w-3/4 rounded-lg bg-ink/8" />
+      <div className="mt-2 h-4 w-full rounded-lg bg-ink/5" />
+      <div className="mt-1 h-4 w-2/3 rounded-lg bg-ink/5" />
+      <div className="mt-4 flex gap-2">
+        <div className="h-6 w-20 rounded-full bg-primary/8" />
+        <div className="h-6 w-16 rounded-full bg-primary/8" />
+      </div>
+    </div>
+  );
+}
 import {
   END_TIME_OPTIONS,
   START_TIME_OPTIONS,
@@ -443,23 +461,25 @@ export default function Booking() {
                 Pilih Tempat
               </h3>
               {checking && (
-                <span className="inline-flex items-center gap-2 text-sm text-ink/60">
-                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                  Mengecek
+                <span className="inline-flex items-center gap-2 rounded-full bg-primary/8 px-3 py-1 text-xs font-semibold text-primary">
+                  <span className="h-2 w-2 animate-pulse rounded-full bg-primary" />
+                  Mengecek ketersediaan...
                 </span>
               )}
             </div>
 
             {loading ? (
-              <div className="flex min-h-56 items-center justify-center rounded-organic border border-primary/10 bg-cream">
-                <Loader2 className="h-7 w-7 animate-spin text-primary" />
+              <div className="grid gap-3 sm:grid-cols-2">
+                {Array.from({ length: 4 }).map((_, i) => (
+                  <VenueSkeleton key={i} />
+                ))}
               </div>
             ) : venues.length === 0 ? (
               <div className="rounded-organic border border-primary/10 bg-cream p-6 text-center text-ink/60">
                 Belum ada tempat aktif yang bisa dipesan.
               </div>
             ) : (
-              <div className="grid gap-3 sm:grid-cols-2">
+              <div className={`grid gap-3 sm:grid-cols-2 transition-opacity duration-200 ${checking ? "opacity-60 pointer-events-none" : "opacity-100"}`}>
                 {venues.map((venue) => {
                   const isKnown = typeof venue.available === "boolean";
                   const isAvailable = venue.available === true;

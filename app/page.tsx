@@ -10,6 +10,8 @@ import Testimonials from "@/components/sections/Testimonials";
 import CTA from "@/components/sections/CTA";
 import Contact from "@/components/sections/Contact";
 import Footer from "@/components/sections/Footer";
+import { EventSection } from "@/components/events/EventSection";
+import { EventPopup } from "@/components/events/EventPopup";
 
 // Content is CMS-driven; always render the latest from the database.
 export const dynamic = "force-dynamic";
@@ -32,12 +34,14 @@ export default async function HomePage({
         <Features content={content} />
         <Community content={content} />
         <Space content={content} />
+        <EventSection />
         <Gallery content={content} />
         <Testimonials content={content} />
         <CTA content={content} />
         <Contact content={content} initialSent={contactSent} />
       </main>
       <Footer content={content} />
+      <EventPopup />
     </>
   );
 }

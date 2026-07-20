@@ -163,6 +163,99 @@ async function readJson(res: Response) {
   return json;
 }
 
+function BookingManagerSkeleton() {
+  return (
+    <div className="space-y-6">
+      {/* Skeleton tab pills */}
+      <div className="mb-6 flex flex-wrap gap-2">
+        {Array.from({ length: 5 }).map((_, i) => (
+          <div key={i} className={`h-9 animate-pulse rounded-full bg-white ${i === 0 ? "w-28" : i === 1 ? "w-24" : i === 2 ? "w-20" : i === 3 ? "w-28" : "w-24"}`} />
+        ))}
+      </div>
+
+      {/* Skeleton header */}
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <div className="h-3 w-36 animate-pulse rounded-full bg-accent/20" />
+          <div className="mt-2 h-7 w-56 animate-pulse rounded-xl bg-primary/10" />
+          <div className="mt-2 h-3 w-80 animate-pulse rounded-full bg-ink/8" />
+        </div>
+        <div className="h-10 w-36 animate-pulse rounded-full bg-primary/15" />
+      </div>
+
+      {/* Skeleton 4 stat cards */}
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {Array.from({ length: 4 }).map((_, i) => (
+          <div key={i} className="rounded-2xl border border-primary/10 bg-white p-5 shadow-glass">
+            <div className="h-11 w-11 animate-pulse rounded-full bg-primary/10" />
+            <div className="mt-4 h-8 w-16 animate-pulse rounded-lg bg-ink/8" />
+            <div className="mt-2 h-4 w-32 animate-pulse rounded-lg bg-ink/6" />
+            <div className="mt-1 h-3 w-24 animate-pulse rounded-full bg-ink/5" />
+          </div>
+        ))}
+      </div>
+
+      {/* Skeleton calendar + detail panel */}
+      <div className="overflow-hidden rounded-organic border border-primary/10 bg-white shadow-glass">
+        {/* Calendar header */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-primary/10 px-5 py-4">
+          <div>
+            <div className="h-6 w-40 animate-pulse rounded-lg bg-ink/8" />
+            <div className="mt-2 flex gap-3">
+              <div className="h-4 w-20 animate-pulse rounded-full bg-ink/6" />
+              <div className="h-4 w-20 animate-pulse rounded-full bg-ink/6" />
+              <div className="h-4 w-20 animate-pulse rounded-full bg-ink/6" />
+            </div>
+          </div>
+          <div className="flex gap-2">
+            <div className="h-9 w-9 animate-pulse rounded-full bg-ink/8" />
+            <div className="h-9 w-9 animate-pulse rounded-full bg-ink/8" />
+          </div>
+        </div>
+        {/* Calendar grid */}
+        <div className="p-4">
+          <div className="grid grid-cols-7 gap-1">
+            {Array.from({ length: 7 }).map((_, i) => (
+              <div key={i} className="h-7 w-full animate-pulse rounded bg-ink/5" />
+            ))}
+            {Array.from({ length: 35 }).map((_, i) => (
+              <div key={i} className="h-12 w-full animate-pulse rounded-lg bg-ink/4" />
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Skeleton booking list rows */}
+      <div className="space-y-3">
+        {Array.from({ length: 3 }).map((_, i) => (
+          <div key={i} className="rounded-organic border border-primary/10 bg-white p-5 shadow-glass">
+            <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+              <div className="flex-1">
+                <div className="flex gap-2">
+                  <div className="h-5 w-36 animate-pulse rounded-lg bg-ink/8" />
+                  <div className="h-5 w-20 animate-pulse rounded-full bg-primary/10" />
+                </div>
+                <div className="mt-3 grid gap-2 sm:grid-cols-4">
+                  {Array.from({ length: 4 }).map((_, j) => (
+                    <div key={j}>
+                      <div className="h-3 w-12 animate-pulse rounded-full bg-ink/5" />
+                      <div className="mt-1 h-4 w-24 animate-pulse rounded-lg bg-ink/8" />
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <div className="flex gap-2">
+                <div className="h-9 w-20 animate-pulse rounded-xl bg-primary/10" />
+                <div className="h-9 w-16 animate-pulse rounded-xl bg-red-50" />
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function BookingManager() {
   const [tab, setTab] = useState<Tab>("dashboard");
   const [venues, setVenues] = useState<Venue[]>([]);
@@ -178,6 +271,7 @@ export function BookingManager() {
   const [editingClosureId, setEditingClosureId] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [workingId, setWorkingId] = useState("");
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [bookingSearch, setBookingSearch] = useState("");
@@ -308,12 +402,15 @@ export function BookingManager() {
       text: "Tempat akan dihapus, tetapi booking lama tetap tersimpan sebagai arsip.",
     });
     if (!confirmed) return;
+    setWorkingId(id);
     try {
       await fetch(`/api/admin/venues/${id}`, { method: "DELETE" }).then(readJson);
       await loadAll();
       showMessage("Tempat dihapus.");
     } catch (err) {
       showError(err instanceof Error ? err.message : "Gagal menghapus tempat.");
+    } finally {
+      setWorkingId("");
     }
   }
 
@@ -322,6 +419,7 @@ export function BookingManager() {
     status: BookingStatus,
     adminNote = ""
   ) {
+    setWorkingId(id);
     try {
       await fetch(`/api/admin/bookings/${id}`, {
         method: "PATCH",
@@ -336,6 +434,8 @@ export function BookingManager() {
       );
     } catch (err) {
       showError(err instanceof Error ? err.message : "Gagal mengubah booking.");
+    } finally {
+      setWorkingId("");
     }
   }
 
@@ -345,6 +445,7 @@ export function BookingManager() {
       text: "Data booking ini akan dihapus permanen.",
     });
     if (!confirmed) return;
+    setWorkingId(id);
     try {
       await fetch(`/api/admin/bookings/${id}`, { method: "DELETE" }).then(
         readJson
@@ -353,6 +454,8 @@ export function BookingManager() {
       showMessage("Booking dihapus.");
     } catch (err) {
       showError(err instanceof Error ? err.message : "Gagal menghapus booking.");
+    } finally {
+      setWorkingId("");
     }
   }
 
@@ -488,9 +591,7 @@ export function BookingManager() {
         </div>
 
         {loading ? (
-          <div className="flex min-h-80 items-center justify-center rounded-organic bg-white">
-            <Loader2 className="h-8 w-8 animate-spin text-primary" />
-          </div>
+          <BookingManagerSkeleton />
         ) : (
           <>
             {tab === "dashboard" && (
@@ -558,6 +659,8 @@ export function BookingManager() {
                               label="Approve"
                               tone="primary"
                               icon={CheckCircle2}
+                              disabled={workingId === booking._id}
+                              loading={workingId === booking._id}
                               onClick={() =>
                                 updateBookingStatus(booking._id, "approved")
                               }
@@ -568,6 +671,8 @@ export function BookingManager() {
                               label="Tolak"
                               tone="danger"
                               icon={XCircle}
+                              disabled={workingId === booking._id}
+                              loading={workingId === booking._id}
                               onClick={() =>
                                 updateBookingStatus(booking._id, "rejected")
                               }
@@ -578,6 +683,8 @@ export function BookingManager() {
                               label="Pending"
                               tone="muted"
                               icon={RotateCcw}
+                              disabled={workingId === booking._id}
+                              loading={workingId === booking._id}
                               onClick={() =>
                                 updateBookingStatus(booking._id, "pending")
                               }
@@ -587,6 +694,8 @@ export function BookingManager() {
                             label="Hapus"
                             tone="danger"
                             icon={Trash2}
+                            disabled={workingId === booking._id}
+                            loading={workingId === booking._id}
                             onClick={() => deleteBooking(booking._id)}
                           />
                         </div>
@@ -757,12 +866,16 @@ export function BookingManager() {
                               label="Edit"
                               tone="muted"
                               icon={Pencil}
+                              disabled={workingId === venue._id}
+                              loading={workingId === venue._id}
                               onClick={() => editVenue(venue)}
                             />
                             <IconButton
                               label="Hapus"
                               tone="danger"
                               icon={Trash2}
+                              disabled={workingId === venue._id}
+                              loading={workingId === venue._id}
                               onClick={() => deleteVenue(venue._id)}
                             />
                           </div>
@@ -1415,11 +1528,15 @@ function IconButton({
   icon: Icon,
   tone,
   onClick,
+  disabled,
+  loading,
 }: {
   label: string;
   icon: typeof CheckCircle2;
   tone: "primary" | "danger" | "muted";
   onClick: () => void;
+  disabled?: boolean;
+  loading?: boolean;
 }) {
   const cls =
     tone === "primary"
@@ -1431,9 +1548,14 @@ function IconButton({
     <button
       type="button"
       onClick={onClick}
-      className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-2 text-sm font-semibold ${cls}`}
+      disabled={disabled || loading}
+      className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-2 text-sm font-semibold disabled:opacity-50 ${cls}`}
     >
-      <Icon className="h-4 w-4" aria-hidden="true" />
+      {loading ? (
+        <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+      ) : (
+        <Icon className="h-4 w-4" aria-hidden="true" />
+      )}
       {label}
     </button>
   );

@@ -15,12 +15,14 @@ import {
   Music,
   Images,
   Mail,
+  CalendarHeart,
   type LucideIcon,
 } from "lucide-react";
 import type { Link, SiteContent } from "@/lib/types";
 
 const BOOKING_LINK = { label: "Pinjam Tempat", href: "/booking" };
-const PRIMARY_HREFS = new Set(["#about", "#features", "#space", "/booking"]);
+const EVENT_LINK = { label: "Event", href: "/events" };
+const PRIMARY_HREFS = new Set(["#about", "#features", "#space", "/events", "/booking"]);
 
 // Every nav destination maps to an icon (keyed by href, fallback by label).
 const ICONS: Record<string, LucideIcon> = {
@@ -32,6 +34,7 @@ const ICONS: Record<string, LucideIcon> = {
   "#gallery": Images,
   "#contact": Mail,
   "/booking": CalendarCheck,
+  "/events": CalendarHeart,
 };
 function iconFor(href: string, label: string): LucideIcon {
   if (ICONS[href]) return ICONS[href];
@@ -42,6 +45,7 @@ function iconFor(href: string, label: string): LucideIcon {
   if (l.includes("galeri") || l.includes("foto")) return Images;
   if (l.includes("kontak")) return Mail;
   if (l.includes("pinjam") || l.includes("booking")) return CalendarCheck;
+  if (l.includes("event") || l.includes("acara")) return CalendarHeart;
   if (l.includes("tentang")) return Info;
   if (l.includes("beranda") || l.includes("home")) return Home;
   return Leaf;
@@ -92,12 +96,19 @@ export default function Navbar({ content }: { content: SiteContent }) {
     link.href === "#booking" ? { ...link, href: "/booking" } : link;
 
   const rawLinks = nav.links.map(normalizeRawLink);
-  const links = rawLinks.some((link) => link.href === BOOKING_LINK.href)
+  const bookingLinks = rawLinks.some((link) => link.href === BOOKING_LINK.href)
     ? rawLinks
     : [
       ...rawLinks.filter((link) => link.href !== "#contact"),
       BOOKING_LINK,
       ...rawLinks.filter((link) => link.href === "#contact"),
+    ];
+  const links = bookingLinks.some((link) => link.href === EVENT_LINK.href)
+    ? bookingLinks
+    : [
+      ...bookingLinks.filter((link) => link.href !== "/booking"),
+      EVENT_LINK,
+      ...bookingLinks.filter((link) => link.href === "/booking"),
     ];
 
   const uniqueLinks = links.filter(

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { MapPin, Mail, Phone, Send, Instagram, Facebook, Youtube } from "lucide-react";
+import { MapPin, Mail, Phone, Send, Instagram, Facebook, Youtube, Loader2 } from "lucide-react";
 import type { SiteContent } from "@/lib/types";
 import { cleanWhatsapp } from "@/lib/whatsapp";
 
@@ -155,7 +155,11 @@ export default function Contact({
               disabled={status === "sending"}
               className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-full bg-accent px-6 py-3.5 font-semibold text-white transition-colors duration-200 hover:bg-accent-light disabled:cursor-not-allowed disabled:opacity-60"
             >
-              <Send className="h-5 w-5" aria-hidden="true" />
+              {status === "sending" ? (
+                <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
+              ) : (
+                <Send className="h-5 w-5" aria-hidden="true" />
+              )}
               {status === "sending" ? "Mengirim…" : "Kirim Pesan"}
             </button>
 
