@@ -64,6 +64,7 @@ export type EventOrder = {
   community?: string;
   status: EventOrderStatus;
   paymentStatus: "not_required" | "pending" | "paid" | "expired" | "failed";
+  pricingMode?: "free" | "paid";
   total: number;
   createdAt: string;
   paidAt?: string;

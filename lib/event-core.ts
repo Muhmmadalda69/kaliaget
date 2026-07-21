@@ -245,3 +245,67 @@ export function orderToJson(order: Record<string, any>) {
     })),
   };
 }
+
+export async function updateOrderPayment(order: any, notification: Record<string, unknown>) {
+  const previousStatus = order.status;
+  const grossAmount = Number(notification.gross_amount || 0);
+
+  if (!order.payment) order.payment = {};
+  order.payment.transactionId = String(notification.transaction_id || order.payment.transactionId || "");
+  order.payment.transactionStatus = String(notification.transaction_status || "");
+  order.payment.fraudStatus = String(notification.fraud_status || "");
+  order.payment.paymentType = String(notification.payment_type || "");
+  order.payment.grossAmount = grossAmount;
+  order.payment.lastNotificationAt = new Date();
+
+  const isPaid = (status: string, fraud: string) => {
+    return status === "settlement" || (status === "capture" && (!fraud || fraud === "accept"));
+  };
+
+  const status = String(notification.transaction_status || "");
+  const fraud = String(notification.fraud_status || "");
+
+  if (isPaid(status, fraud)) {
+    if (order.paymentStatus !== "paid") {
+      order.paymentStatus = "paid";
+      order.status = "paid_pending_approval";
+      order.payment.paidAt = new Date(
+        (notification.settlement_time as string) || 
+        (notification.transaction_time as string) || 
+        Date.now()
+      );
+      order.invoiceNumber = order.invoiceNumber || createInvoiceNumber(order.orderNumber);
+    }
+    await order.save();
+    await writeAudit({
+      action: "midtrans.payment_paid",
+      entityType: "EventOrder",
+      entityId: String(order._id),
+      beforeStatus: previousStatus,
+      afterStatus: order.status,
+      metadata: { transactionId: order.payment.transactionId }
+    });
+    const { enqueueAndProcessEventEmail } = await import("./event-email");
+    void enqueueAndProcessEventEmail(String(order._id), "payment_invoice");
+    return true;
+  }
+
+  if (["expire", "cancel", "deny", "failure"].includes(status) && order.paymentStatus !== "paid") {
+    order.paymentStatus = status === "expire" ? "expired" : "failed";
+    order.status = status === "expire" ? "payment_expired" : "payment_failed";
+    await order.save();
+    await releaseOrderInventory(order._id);
+    await writeAudit({
+      action: "midtrans.payment_closed",
+      entityType: "EventOrder",
+      entityId: String(order._id),
+      beforeStatus: previousStatus,
+      afterStatus: order.status,
+      metadata: { transactionStatus: status }
+    });
+    return true;
+  }
+
+  await order.save();
+  return false;
+}

@@ -79,7 +79,12 @@ export async function createSnapTransaction(order: SnapOrder) {
 
 export function verifyMidtransSignature(notification: Record<string, unknown>) {
   const { serverKey } = config();
-  const input = `${notification.order_id ?? ""}${notification.status_code ?? ""}${notification.gross_amount ?? ""}${serverKey}`;
+  let grossAmount = String(notification.gross_amount ?? "");
+  const parsedAmount = Number(notification.gross_amount);
+  if (!isNaN(parsedAmount)) {
+    grossAmount = parsedAmount.toFixed(2);
+  }
+  const input = `${notification.order_id ?? ""}${notification.status_code ?? ""}${grossAmount}${serverKey}`;
   const expected = createHash("sha512").update(input).digest("hex");
   const received = String(notification.signature_key ?? "");
   if (expected.length !== received.length) return false;

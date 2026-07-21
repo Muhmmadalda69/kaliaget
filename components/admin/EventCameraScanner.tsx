@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Camera } from "lucide-react";
+import jsQR from "jsqr";
 
 export function EventCameraScanner({ active, onOpen, onCode }: { active: boolean; onOpen: () => void; onCode: (value: string) => void }) {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -17,19 +18,35 @@ export function EventCameraScanner({ active, onOpen, onCode }: { active: boolean
         if (stopped) { nextStream.getTracks().forEach((track) => track.stop()); return; }
         stream = nextStream;
         if (videoRef.current) { videoRef.current.srcObject = stream; await videoRef.current.play(); }
-        const Detector = (window as any).BarcodeDetector;
-        if (!Detector) { setMessage("Pemindaian otomatis tidak didukung browser ini. Gunakan kode manual."); return; }
-        const detector = new Detector({ formats: ["qr_code"] });
-        timer = window.setInterval(async () => {
-          if (!videoRef.current || videoRef.current.readyState < 2) return;
+        
+        const canvas = document.createElement("canvas");
+        const context = canvas.getContext("2d");
+        
+        timer = window.setInterval(() => {
+          if (!videoRef.current || videoRef.current.readyState < 2 || !context) return;
+          const video = videoRef.current;
+          canvas.width = video.videoWidth;
+          canvas.height = video.videoHeight;
+          context.drawImage(video, 0, 0, canvas.width, canvas.height);
+          
           try {
-            const results = await detector.detect(videoRef.current);
-            const value = results?.[0]?.rawValue;
-            if (value) { onCode(String(value)); setMessage("QR terbaca. Tekan tombol validasi."); }
+            const imageData = context.getImageData(0, 0, canvas.width, canvas.height);
+            const code = jsQR(imageData.data, imageData.width, imageData.height);
+            if (code && code.data) {
+              onCode(code.data);
+              setMessage("QR terbaca. Tekan tombol validasi.");
+            }
           } catch { /* continue scanning */ }
         }, 500);
       })
-      .catch(() => setMessage("Kamera tidak dapat diakses. Gunakan kode manual."));
+      .catch((err) => {
+        console.error("Camera access error:", err);
+        if (typeof window !== "undefined" && !window.isSecureContext) {
+          setMessage("Kamera diblokir karena koneksi HTTP tidak aman. Gunakan domain localhost atau HTTPS.");
+        } else {
+          setMessage("Kamera tidak dapat diakses. Pastikan izin kamera aktif atau gunakan kode manual.");
+        }
+      });
     return () => { stopped = true; if (timer) window.clearInterval(timer); stream?.getTracks().forEach((track) => track.stop()); };
   }, [active, onCode]);
 

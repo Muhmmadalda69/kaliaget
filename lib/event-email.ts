@@ -8,6 +8,7 @@ import { createOrderViewToken } from "@/lib/event-core";
 
 export type EventEmailType =
   | "free_registration_pending"
+  | "payment_pending"
   | "payment_invoice"
   | "tickets_approved"
   | "registration_rejected"
@@ -114,16 +115,18 @@ function emailContent(type: EventEmailType, order: Record<string, any>) {
   const common = `Pesanan ${order.orderNumber} untuk ${order.eventTitle}.`;
   const contents: Record<EventEmailType, { subject: string; lead: string; note: string }> = {
     free_registration_pending: { subject: `Registrasi diterima - ${order.eventTitle}`, lead: "Registrasi Anda sudah kami terima dan menunggu persetujuan admin.", note: "Tiket akan dikirim melalui email setelah disetujui." },
+    payment_pending: { subject: `Menunggu pembayaran - ${order.orderNumber}`, lead: "Registrasi Anda berhasil dibuat. Segera selesaikan pembayaran untuk mengamankan tiket Anda.", note: "Klik tombol di bawah ini untuk melihat detail status pembayaran dan menyelesaikan transaksi Anda sebelum batas waktu berakhir." },
     payment_invoice: { subject: `Pembayaran diterima - ${order.orderNumber}`, lead: "Pembayaran Anda sudah terverifikasi. Invoice terlampir.", note: "Registrasi masih menunggu persetujuan admin. Tiket dikirim setelah disetujui." },
     tickets_approved: { subject: `Tiket event Anda - ${order.eventTitle}`, lead: "Registrasi Anda telah disetujui. Tiket QR setiap peserta terlampir.", note: "Simpan tiket dan tunjukkan QR kepada petugas saat datang." },
     registration_rejected: { subject: `Pembaruan registrasi - ${order.eventTitle}`, lead: "Registrasi Anda belum dapat kami setujui.", note: order.rejectionReason || "Silakan balas email ini bila memerlukan informasi lebih lanjut." },
     paid_rejected_refund: { subject: `Registrasi ditolak dan perlu refund - ${order.orderNumber}`, lead: "Registrasi berbayar Anda ditolak oleh admin.", note: "Pengembalian dana diproses manual di luar sistem. Tim kami akan menghubungi Anda." },
   };
   const value = contents[type];
+  const buttonText = type === "payment_pending" ? "Selesaikan Pembayaran" : "Lihat status pesanan";
   return {
     subject: value.subject,
     text: `${value.lead}\n\n${common}\n${value.note}\n\nLihat status: ${statusUrl}\n\nKaliaget`,
-    html: `<div style="font-family:Arial,sans-serif;max-width:620px;margin:auto;color:#173023"><h2 style="color:#156b3b">Kaliaget Event</h2><p>${value.lead}</p><p><strong>${order.eventTitle}</strong><br>Nomor transaksi: ${order.orderNumber}</p><p>${value.note}</p><p><a href="${statusUrl}" style="display:inline-block;background:#156b3b;color:white;padding:11px 18px;border-radius:999px;text-decoration:none">Lihat status pesanan</a></p><p style="font-size:12px;color:#68776d">Email transaksi ini dikirim karena alamat ini digunakan untuk registrasi event Kaliaget.</p></div>`,
+    html: `<div style="font-family:Arial,sans-serif;max-width:620px;margin:auto;color:#173023"><h2 style="color:#156b3b">Kaliaget Event</h2><p>${value.lead}</p><p><strong>${order.eventTitle}</strong><br>Nomor transaksi: ${order.orderNumber}</p><p>${value.note}</p><p><a href="${statusUrl}" style="display:inline-block;background:#156b3b;color:white;padding:11px 18px;border-radius:999px;text-decoration:none">${buttonText}</a></p><p style="font-size:12px;color:#68776d">Email transaksi ini dikirim karena alamat ini digunakan untuk registrasi event Kaliaget.</p></div>`,
   };
 }
 

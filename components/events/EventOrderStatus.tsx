@@ -9,7 +9,11 @@ import {
   Mail,
   ReceiptText,
   Ticket,
+  Loader2,
+  CreditCard,
+  XCircle,
 } from "lucide-react";
+import Swal from "sweetalert2";
 import {
   EVENT_STATUS_LABELS,
   EVENT_STATUS_STYLES,
@@ -22,16 +26,112 @@ export function EventOrderStatus({ orderNumber, initialToken = "" }: { orderNumb
   const [order, setOrder] = useState<EventOrder | null>(null);
   const [loading, setLoading] = useState(true);
   const [token, setToken] = useState(initialToken);
+  const [processing, setProcessing] = useState(false);
 
   useEffect(() => {
     const savedToken = initialToken || window.localStorage.getItem(`kaliaget_event_order_token_${orderNumber}`) || "";
     setToken(savedToken);
     if (!savedToken) { setLoading(false); return; }
-    void fetch(`/api/events/orders/${encodeURIComponent(orderNumber)}`, { headers: { "x-order-token": savedToken }, cache: "no-store" })
-      .then(async (response) => { const payload = await response.json(); if (!response.ok) throw new Error(payload.error); setOrder(payload.order); })
-      .catch(() => setOrder(null))
-      .finally(() => setLoading(false));
+
+    let active = true;
+    let timer: NodeJS.Timeout;
+
+    const checkStatus = async () => {
+      try {
+        const response = await fetch(`/api/events/orders/${encodeURIComponent(orderNumber)}`, {
+          headers: { "x-order-token": savedToken },
+          cache: "no-store",
+        });
+        const payload = await response.json();
+        if (!response.ok) throw new Error(payload.error);
+        if (active) {
+          setOrder(payload.order);
+          // Stop polling if the status is resolved
+          if (
+            payload.order.paymentStatus === "paid" ||
+            ["approved", "payment_expired", "payment_failed"].includes(payload.order.status)
+          ) {
+            return;
+          }
+          // Poll every 5 seconds
+          timer = setTimeout(checkStatus, 5000);
+        }
+      } catch (error) {
+        if (active) {
+          setOrder(null);
+        }
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
+      }
+    };
+
+    void checkStatus();
+
+    return () => {
+      active = false;
+      if (timer) clearTimeout(timer);
+    };
   }, [initialToken, orderNumber]);
+
+  async function startPayment() {
+    if (!order || !token) return;
+    setProcessing(true);
+    try {
+      const response = await fetch(`/api/events/orders/${encodeURIComponent(order.orderNumber)}/payment`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-order-token": token },
+        body: "{}",
+      });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error || "Gagal membuka pembayaran.");
+      await new Promise<void>((resolve, reject) => {
+        const existing = document.querySelector<HTMLScriptElement>(`script[src="${payload.snapJsUrl}"]`);
+        if (existing && (window as any).snap) return resolve();
+        const script = existing || document.createElement("script");
+        script.src = payload.snapJsUrl;
+        script.dataset.clientKey = payload.clientKey;
+        script.onload = () => resolve();
+        script.onerror = () => reject(new Error("Gagal memuat Midtrans Snap."));
+        if (!existing) document.head.appendChild(script);
+      });
+      (window as any).snap.pay(payload.token, {
+        onSuccess: () => {
+          void fetch(`/api/events/orders/${encodeURIComponent(orderNumber)}`, {
+            headers: { "x-order-token": token },
+            cache: "no-store",
+          })
+            .then(async (res) => {
+              const data = await res.json();
+              if (res.ok) setOrder(data.order);
+            })
+            .finally(() => setProcessing(false));
+        },
+        onPending: () => {
+          setProcessing(false);
+        },
+        onError: () => {
+          void Swal.fire({
+            icon: "error",
+            title: "Pembayaran gagal",
+            text: "Midtrans tidak dapat menyelesaikan pembayaran.",
+            confirmButtonColor: "#15803D",
+          });
+          setProcessing(false);
+        },
+        onClose: () => setProcessing(false),
+      });
+    } catch (error) {
+      await Swal.fire({
+        icon: "error",
+        title: "Pembayaran tidak dapat dibuka",
+        text: error instanceof Error ? error.message : "Silakan coba kembali.",
+        confirmButtonColor: "#15803D",
+      });
+      setProcessing(false);
+    }
+  }
 
   if (loading) return <main className="flex min-h-screen items-center justify-center bg-cream px-5 pt-24"><Clock3 className="h-8 w-8 animate-pulse text-primary" /></main>;
 
@@ -49,6 +149,29 @@ export function EventOrderStatus({ orderNumber, initialToken = "" }: { orderNumb
   }
 
   const approved = order.status === "approved";
+  const isExpired = order.paymentStatus === "expired" || order.status === "payment_expired";
+  const isFailed = order.paymentStatus === "failed" || order.status === "payment_failed";
+
+  let statusHeader = "Selesaikan pembayaran";
+  let statusDesc = "Segera lakukan pembayaran via Midtrans untuk mengamankan tiket Anda sebelum batas waktu berakhir.";
+
+  if (approved) {
+    statusHeader = "Tiket siap digunakan";
+    statusDesc = "Tunjukkan QR masing-masing peserta saat check-in.";
+  } else if (order.paymentStatus === "paid") {
+    statusHeader = "Pembayaran sudah diterima";
+    statusDesc = "Invoice dikirim setelah pembayaran. Tiket dan QR baru diterbitkan setelah admin menyetujui peserta.";
+  } else if (order.paymentStatus === "not_required") {
+    statusHeader = "Registrasi menunggu persetujuan";
+    statusDesc = "Registrasi menunggu persetujuan admin sebelum tiket diterbitkan.";
+  } else if (isExpired) {
+    statusHeader = "Batas waktu pembayaran habis";
+    statusDesc = "Pesanan Anda telah dibatalkan secara otomatis karena pembayaran tidak diselesaikan tepat waktu. Silakan lakukan registrasi ulang.";
+  } else if (isFailed) {
+    statusHeader = "Pembayaran gagal / dibatalkan";
+    statusDesc = "Transaksi pembayaran dibatalkan atau gagal. Silakan lakukan registrasi ulang jika kuota masih tersedia.";
+  }
+
   return (
     <main className="min-h-screen bg-cream/60 pb-20 pt-28 sm:pt-32">
       <div className="container-page max-w-4xl">
@@ -70,11 +193,43 @@ export function EventOrderStatus({ orderNumber, initialToken = "" }: { orderNumb
 
           <div className="mt-7 rounded-2xl border border-primary/10 bg-cream/60 p-5">
             <div className="flex items-start gap-3">
-              {approved ? <CheckCircle2 className="mt-0.5 h-6 w-6 shrink-0 text-primary" /> : <Clock3 className="mt-0.5 h-6 w-6 shrink-0 text-accent" />}
-              <div><h2 className="font-semibold text-primary-dark">{approved ? "Tiket siap digunakan" : order.paymentStatus === "paid" ? "Pembayaran sudah diterima" : order.paymentStatus === "not_required" ? "Registrasi menunggu persetujuan" : "Selesaikan pembayaran"}</h2><p className="mt-1 text-sm leading-relaxed text-ink/55">{approved ? "Tunjukkan QR masing-masing peserta saat check-in." : "Invoice dikirim setelah pembayaran. Tiket dan QR baru diterbitkan setelah admin menyetujui peserta."}</p></div>
+              {approved ? (
+                <CheckCircle2 className="mt-0.5 h-6 w-6 shrink-0 text-primary" />
+              ) : isExpired || isFailed ? (
+                <XCircle className="mt-0.5 h-6 w-6 shrink-0 text-red-600" />
+              ) : (
+                <Clock3 className="mt-0.5 h-6 w-6 shrink-0 text-accent" />
+              )}
+              <div>
+                <h2 className="font-semibold text-primary-dark">{statusHeader}</h2>
+                <p className="mt-1 text-sm leading-relaxed text-ink/55">{statusDesc}</p>
+              </div>
             </div>
             {order.invoiceNumber && (
               <a href={`/api/events/orders/${encodeURIComponent(order.orderNumber)}/invoice?token=${encodeURIComponent(token)}`} target="_blank" rel="noreferrer" className="mt-4 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-white px-4 py-2.5 text-xs font-bold text-primary-dark"><Download className="h-4 w-4" /> Unduh invoice · {order.invoiceNumber}</a>
+            )}
+
+            {order.pricingMode === "paid" && order.paymentStatus === "pending" && !["payment_expired", "payment_failed"].includes(order.status) && (
+              <div className="mt-6 rounded-2xl border border-violet-100 bg-violet-50 p-4 text-left">
+                <div className="flex items-start gap-3">
+                  <Clock3 className="mt-0.5 h-5 w-5 shrink-0 text-violet-600" />
+                  <div>
+                    <strong className="text-sm text-violet-800">Selesaikan Pembayaran via Midtrans</strong>
+                    <p className="mt-1 text-xs text-violet-700/70">
+                      Selesaikan transaksi Anda untuk mengamankan tiket. Status akan terupdate secara otomatis.
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={startPayment}
+                  disabled={processing}
+                  className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full bg-violet-600 px-5 py-3 text-sm font-bold text-white hover:bg-violet-700 disabled:opacity-50 transition-colors duration-200"
+                >
+                  {processing ? <Loader2 className="h-4 w-4 animate-spin" /> : <CreditCard className="h-4 w-4" />}
+                  Bayar sekarang
+                </button>
+              </div>
             )}
           </div>
         </div>

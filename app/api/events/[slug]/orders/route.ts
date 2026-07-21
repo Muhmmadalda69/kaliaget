@@ -95,7 +95,11 @@ export async function POST(req: NextRequest, context: { params: Promise<{ slug: 
     createdOrderId = String(order._id);
     await EventOrderModel.updateOne({ _id: order._id }, { $set: { "payment.midtransOrderId": order.orderNumber } }).exec();
     await writeAudit({ action: "event_order.created", entityType: "EventOrder", entityId: String(order._id), afterStatus: order.status, metadata: { orderNumber: order.orderNumber } });
-    if (event.pricingMode === "free") void enqueueAndProcessEventEmail(String(order._id), "free_registration_pending");
+    if (event.pricingMode === "free") {
+      void enqueueAndProcessEventEmail(String(order._id), "free_registration_pending");
+    } else if (event.pricingMode === "paid") {
+      void enqueueAndProcessEventEmail(String(order._id), "payment_pending");
+    }
     return NextResponse.json({ ok: true, accessToken: token, order: orderToJson(order.toObject()) }, { status: 201 });
   } catch (error) {
     if (createdOrderId) await releaseOrderInventory(createdOrderId).catch(() => undefined);
