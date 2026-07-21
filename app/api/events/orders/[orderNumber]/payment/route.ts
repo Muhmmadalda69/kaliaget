@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { connectDB } from "@/lib/mongodb";
-import { accessTokenMatches, releaseOrderInventory } from "@/lib/event-core";
+import { orderTokenMatches, releaseOrderInventory } from "@/lib/event-core";
 import { createSnapTransaction, publicMidtransConfig } from "@/lib/midtrans";
 import { EventOrderModel } from "@/lib/models/EventOrder";
 
@@ -14,7 +14,7 @@ export async function POST(req: NextRequest, context: { params: Promise<{ orderN
     const body = await req.json().catch(() => ({}));
     const token = req.headers.get("x-order-token") || String(body.accessToken || "");
     const order = await EventOrderModel.findOne({ orderNumber }).select("+accessTokenHash").exec();
-    if (!order || !token || !accessTokenMatches(token, order.accessTokenHash)) return NextResponse.json({ error: "Token pesanan tidak valid." }, { status: 403 });
+    if (!order || !token || !orderTokenMatches(orderNumber, token, order.accessTokenHash)) return NextResponse.json({ error: "Token pesanan tidak valid." }, { status: 403 });
     if (order.pricingMode !== "paid") return NextResponse.json({ error: "Event ini tidak memerlukan pembayaran." }, { status: 409 });
     if (order.paymentStatus === "paid") return NextResponse.json({ error: "Pesanan sudah dibayar." }, { status: 409 });
     if (["payment_expired", "payment_failed", "rejected", "rejected_refund_required", "refunded_manual"].includes(order.status)) return NextResponse.json({ error: "Pesanan tidak dapat dibayar." }, { status: 409 });
