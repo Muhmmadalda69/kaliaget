@@ -3,6 +3,7 @@
 import { Plus, Trash2, ChevronDown } from "lucide-react";
 import { useState } from "react";
 import { ImageField } from "./ImageField";
+import { IconField } from "./IconField";
 
 type Json = unknown;
 
@@ -17,6 +18,9 @@ const IMAGE_KEYS = new Set([
   "background",
   "thumbnail",
 ]);
+
+// Leaf keys whose string value is a Lucide icon name — rendered with a picker.
+const ICON_KEYS = new Set(["icon"]);
 
 function humanize(key: string) {
   return key
@@ -94,6 +98,15 @@ export function JsonEditor({
     if (fieldKey && IMAGE_KEYS.has(fieldKey)) {
       return (
         <ImageField
+          label={label ?? ""}
+          value={value}
+          onChange={(v) => onChange(v)}
+        />
+      );
+    }
+    if (fieldKey && ICON_KEYS.has(fieldKey)) {
+      return (
+        <IconField
           label={label ?? ""}
           value={value}
           onChange={(v) => onChange(v)}
